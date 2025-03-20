@@ -129,6 +129,24 @@ class Reaction:
                    tuple(compound_groups[name] for name in data["products"]))
 
 
+@dataclass(frozen=True, slots=True)
+class Motif:
+    """ A motif within an hmm profile
+    """
+    name: str
+    positions: list[int]
+    allowed_residues: list[str]
+
+    def to_json(self) -> dict[str, Any]:
+        """ Returns a JSON-friendly representation """
+        return asdict(self)
+
+    @classmethod
+    def from_json(cls, data: dict[str, Any]) -> Self:
+        """ Reconstructs an instance from a JSON representation """
+        return cls(**data)
+
+
 @dataclass
 class TerpeneHMM:
     """ Properties associated with a terpene hmm profile
@@ -140,6 +158,7 @@ class TerpeneHMM:
     cutoff: int
     subtypes: tuple["TerpeneHMM", ...]
     reactions: tuple[Reaction, ...]
+    motifs: tuple[Motif, ...]
     __is_subtype: bool = False
 
     def __post_init__(self) -> None:
@@ -167,10 +186,11 @@ class TerpeneHMM:
             subtypes = tuple(terpene_hmms[name] for name in hmm_json["subtypes"])
         except KeyError as key:
             raise MissingHmmError(f"'{hmm_json['name']}': Subtype {key} not defined yet")
+        reactions = tuple(Reaction.from_json(reaction, compound_groups) for reaction in hmm_json["reactions"])
+        motifs = tuple(Motif.from_json(motif) for motif in hmm_json["motifs"])
         return cls(str(hmm_json["name"]), str(hmm_json["description"]), str(hmm_json["type"]),
                    int(hmm_json["length"]), int(hmm_json["cutoff"]), subtypes,
-                   tuple(Reaction.from_json(reaction, compound_groups)
-                         for reaction in hmm_json["reactions"]))
+                   reactions, motifs)
 
 
 @dataclass

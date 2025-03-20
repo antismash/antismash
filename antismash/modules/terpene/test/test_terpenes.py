@@ -7,14 +7,17 @@
 from unittest import TestCase
 from unittest.mock import Mock, patch
 
-from antismash.common import json
+from Bio.Data import IUPACData
+
+from antismash.common import json, path
 from antismash.common.layers import OptionsLayer, RecordLayer, RegionLayer
-from antismash.common.test.helpers import DummyHMMResult, get_simple_options
+from antismash.common.test.helpers import DummyCDS, DummyHMMResult, get_simple_options
 from antismash.common.secmet.test.helpers import DummyRecord, DummyRegion
 from antismash.modules.terpene.data_loader import (
     CompoundGroup,
     MissingCompoundError,
     MissingHmmError,
+    Motif,
     Reaction,
     Relationship,
     TerpeneHMM,
@@ -22,15 +25,19 @@ from antismash.modules.terpene.data_loader import (
     load_relationships,
 )
 from antismash.modules.terpene.results import (
+    Activity,
     DomainPrediction,
+    MotifResult,
     ProtoclusterPrediction,
     TerpeneResults,
 )
+from antismash.modules.terpene.test.integration_terpenes import DATA
 from antismash.modules import terpene
 from antismash.modules.terpene import (
     terpene_analysis,
     html_output,
 )
+from antismash.modules.terpene.terpene_analysis import _MAIN_PROFILES_PATH
 
 _hmm_properties = load_hmm_properties()
 _relationships = load_relationships(_hmm_properties)
@@ -51,8 +58,12 @@ class DummyCompoundGroup(CompoundGroup):
 
 
 class DummyDomainPrediction(DomainPrediction):
-    def __init__(self, domain_type="T1TS", subtypes=None, start=1, end=200, reactions=None):
-        super().__init__(domain_type, subtypes or tuple(), start, end, reactions or tuple())
+    def __init__(self, domain_type="T1TS", subtypes=None, start=1, end=200, reactions=None,
+                 motif_results=None, activity=Activity.UNKNOWN,
+                 ):
+        super().__init__(domain_type, subtypes or tuple(), start, end, reactions or tuple(),
+                         motif_results or tuple(), activity
+                         )
 
 
 class DummyTerpeneHMM(TerpeneHMM):
@@ -63,8 +74,10 @@ class DummyTerpeneHMM(TerpeneHMM):
                  length=265,
                  cutoff=250,
                  subtypes=tuple(),
-                 reactions=tuple()):
-        super().__init__(name, description, domain_type, length, cutoff, subtypes, reactions)
+                 reactions=tuple(),
+                 motifs=tuple(),
+                 ):
+        super().__init__(name, description, domain_type, length, cutoff, subtypes, reactions, motifs)
 
 
 EXISTING_COMPOUND_GROUPS = {
@@ -98,7 +111,8 @@ def build_dummy_reaction(substrates=(EXISTING_COMPOUND_GROUPS["GFPP"],),
 
 def build_dummy_domain():
     return DomainPrediction(domain_type="T1TS", subtypes=("T1TS_Bas_a",),
-                            start=1, end=200, reactions=(build_dummy_reaction(),))
+                            start=1, end=200, reactions=(build_dummy_reaction(),),
+                            motif_results=tuple(), activity=Activity.UNKNOWN)
 
 
 def build_dummy_cds_preds():
@@ -122,6 +136,7 @@ def build_dummy_terpene_hmms():
             cutoff=250,
             subtypes=tuple(),
             reactions=(build_dummy_reaction(),),
+            motifs=tuple(),
         )
     }
 
@@ -152,6 +167,17 @@ class TestJSONConversion(TestCase):
         regenerated = Reaction.from_json(json.loads(json.dumps(reaction.to_json())),
                                          EXISTING_COMPOUND_GROUPS)
         assert regenerated == reaction
+
+    def test_motif_regeneration(self):
+        motif = Motif(name="name", positions=[0, 1], allowed_residues=["AV", "A"])
+        regenerated = Motif.from_json(json.loads(json.dumps(motif.to_json())))
+        assert regenerated == motif
+
+    def test_motif_result_regeneration(self):
+        motif_result = MotifResult(name="name", hit_found=True, canonical_hit=False,
+                                   sequence="AAA", start=0, end=3)
+        regenerated = MotifResult.from_json(json.loads(json.dumps(motif_result.to_json())))
+        assert regenerated == motif_result
 
     def test_domain_pred_regeneration(self):
         pred = build_dummy_domain()
@@ -192,6 +218,25 @@ class TestJSONConversion(TestCase):
         # changed compounds should discard existing results
         with patch.object(terpene.results, "load_compounds", return_value={}):
             assert TerpeneResults.from_json(data, record) is None
+
+
+class TestDataValidation(TestCase):
+    all_motifs = [motif for hmm in _hmm_properties.values() for motif in hmm.motifs]
+
+    def test_motif_length(self):
+        for motif in self.all_motifs:
+            assert len(motif.positions) == len(motif.allowed_residues)
+
+    def test_motif_positions(self):
+        for motif in self.all_motifs:
+            assert sorted(motif.positions) == motif.positions
+            assert all(pos >= 0 for pos in motif.positions)
+
+    def test_motif_allowed_residues(self):
+        valid_characters = set(IUPACData.protein_letters)
+        for motif in self.all_motifs:
+            for residue_string in motif.allowed_residues:
+                assert set(residue_string) <= valid_characters
 
 
 class TestDatatypes(TestCase):
@@ -270,29 +315,95 @@ class TestAnalysis(TestCase):
                                         DummyCompoundGroup(name="compound4"),
                                         DummyCompoundGroup(name="compound5")}
 
+    def test_extract_motif(self):
+        query = Mock(seq="AAADAD")
+        ref = Mock(seq="AAADCD")
+        hit = Mock(aln=[query, ref], query_start=0)
+        motif = Motif(name="test_motif",
+                      positions=[3, 5],
+                      allowed_residues=["D", "DE"])
+
+        result = terpene_analysis.extract_motif(query.seq, hit, 10, motif)
+        assert result.name == "test_motif"
+        assert result.hit_found
+        assert result.canonical_hit
+        assert result.sequence == "DAD"
+        assert result.start == 13
+        assert result.end == 16
+
+        query.seq = query.seq[:-1]+"Q"
+        hit = Mock(aln=[query, ref], query_start=0)
+        result = terpene_analysis.extract_motif(query.seq, hit, 10, motif)
+        assert result.name == "test_motif"
+        assert result.hit_found
+        assert not result.canonical_hit
+        assert result.sequence == "DAQ"
+        assert result.start == 13
+        assert result.end == 16
+
+        query.seq = query.seq[:-1]+"-"
+        hit = Mock(aln=[query, ref], query_start=0)
+        result = terpene_analysis.extract_motif(query.seq, hit, 10, motif)
+        assert result.name == "test_motif"
+        assert not result.hit_found
+        assert not result.canonical_hit
+        assert not result.sequence
+        assert not result.start
+        assert not result.end
+
+    def test_get_motif_results(self):
+        results = terpene_analysis.get_motif_results(
+            hmm_file=_MAIN_PROFILES_PATH,
+            domain_seq=DATA["FQ762_RS00875"]["translation"],
+            domain_start=0,
+            hmm_properties=_hmm_properties,
+            domain_type="PT_phytoene_like")
+        assert len(results) == 2
+        assert [result.name for result in results] == ["DDxxD", "DxxxD"]
+        assert [result.hit_found for result in results] == [True, True]
+        assert [result.canonical_hit for result in results] == [True, True]
+        assert [result.sequence for result in results] == ["DDIVD", "DVGED"]
+
+        results = terpene_analysis.get_motif_results(
+            hmm_file=_MAIN_PROFILES_PATH,
+            domain_seq=DATA["FQ762_RS00875"]["translation"][10:100],
+            domain_start=10,
+            hmm_properties=_hmm_properties,
+            domain_type="PT_phytoene_like")
+        assert len(results) == 2
+        assert [result.name for result in results] == ["DDxxD", "DxxxD"]
+        assert [result.hit_found for result in results] == [True, False]
+        assert [result.canonical_hit for result in results] == [True, False]
+        assert [result.sequence for result in results] == ["DDIVD", None]
+
     def test_get_domain_prediction(self):
         hmm_results = [DummyHMMResult(label="T1TS", start=1, end=50),
                        DummyHMMResult(label="T1TS_ARIS", start=30, end=100)]
-        domain_pred = terpene_analysis.get_domain_prediction(hmm_results, _hmm_properties, _relationships)
+        domain_pred = terpene_analysis.get_domain_prediction(hmm_results, _hmm_properties, _relationships, "A"*100)
 
         assert domain_pred.domain_type == "T1TS"
         assert domain_pred.subtypes == ("T1TS_ARIS",)
         assert domain_pred.start == 1
         assert domain_pred.end == 100
         assert domain_pred.reactions[0].products[0].name == "aristolochene"
+        assert domain_pred.activity == Activity.INACTIVE #since the motifs are not present in the dummy sequence
 
     def test_ambiguous_multiple_types(self):
         hmm_results = [DummyHMMResult(label="T1TS", start=1, end=50),
                         DummyHMMResult(label="T2TS", start=30, end=100)]
-        domain_pred = terpene_analysis.get_domain_prediction(hmm_results, _hmm_properties, _relationships)
+        domain_pred = terpene_analysis.get_domain_prediction(hmm_results, _hmm_properties, _relationships, "A"*100)
         assert domain_pred.domain_type == "ambiguous"
         assert domain_pred.subtypes == tuple()
 
     def test_get_cds_predictions(self):
-        hmm_results_per_cds = {"cds1": [DummyHMMResult(label="T1TS", bitscore=300)]}
-        cds_preds = terpene_analysis.get_cds_predictions(hmm_results_per_cds, _hmm_properties, _relationships)
+        hmm_results_per_cds = {"cds1": [DummyHMMResult(label="T1TS", start=1, end=5, bitscore=300)]}
+        cds_preds = terpene_analysis.get_cds_predictions(hmm_results_per_cds, {"T1TS": DummyTerpeneHMM(domain_type="T1TS"),
+                                                                               "T1TS_KS": DummyTerpeneHMM(domain_type="T1TS_KS")},
+                                                         _relationships, {"cds1": DummyCDS()})
         assert cds_preds == {"cds1": [DomainPrediction(domain_type="T1TS", subtypes=tuple(),
-                                                       start=1, end=10, reactions=tuple())]}
+                                                       start=1, end=5, reactions=tuple(),
+                                                       motif_results=tuple(), activity=Activity.UNKNOWN,
+                                                       )]}
 
     def test_get_cluster_prediction(self):
         bad_product = DummyCompoundGroup(name="BadProduct")
