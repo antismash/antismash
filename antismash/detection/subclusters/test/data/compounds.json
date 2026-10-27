@@ -1,0 +1,4 @@
+{
+ "TestDhpg":{"name":"3,5-Dihydroxyphenylglycine (Dhpg)","smiles":"*","classification":["amino acid"]},
+ "TestHpg":{"name":"4-Hydroxyphenylglycine (Hpg)","smiles":"*","classification":["amino acid"]}
+}

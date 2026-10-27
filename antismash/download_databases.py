@@ -81,6 +81,17 @@ STACHELHAUS_URL = "https://dl.secondarymetabolites.org/releases/stachelhaus/1.1/
 STACHELHAUS_ARCHIVE_CHECKSUM = "90ea6d56503be456f1919769821fec884aff95e7a7290b32a5d8761d3ecd9f98"
 STACHELHAUS_CHECKSUM = "eda79ad1e2c12791e70cb819721c109697295ecab5e8ba253ae658e1afb58cc5"
 
+SUBCLUSTERS = {
+    "base_url": "https://dl.secondarymetabolites.org/releases/subclusters/",
+    "archive_name": "subclusters.tar.xz",
+    "archive_checksum": "e08d1f2fb7563a39e47aa059f0a7828f161a58a7e26bac2d5b911e2eb650613c",
+    "rules_name": "rules.txt",
+    "rules_checksum": "2e1ccd36dcf618c3a42fb9f19919f93165d21027e667e26dfb46cb3aa9a8f378",
+    "compounds_name": "compounds.json",
+    "compounds_checksum": "df6d6e9f01136f67dc5760fae1ae2cfb5f3f3ebb590adbb6b8b6b531908857cf",
+    "version": "1.0",
+}
+
 NRPS_SVM_URL = "https://dl.secondarymetabolites.org/releases/nrps_svm/2.0/models.tar.xz"
 NRPS_SVM_ARCHIVE_CHECKSUM = "501bea0cb5048405c6bbf3e6cb05975e927117c4a080f02f452f86c0eb08c132"
 NRPS_SVM_CHECKSUMS_COLLECTION = "9e53bfd3ab4076d52fcb651831561a2bb8325eff0a7a074f8287fe0ba4e78f54"
@@ -222,6 +233,7 @@ def present_and_checksum_matches(filename: str, sha256sum: str) -> bool:
     if os.path.exists(filename):
         print(f"Creating checksum of {os.path.basename(filename)}")
         csum = checksum(filename)
+        print(filename, sha256sum, csum)
         if csum == sha256sum:
             return True
     return False
@@ -422,6 +434,30 @@ def download_stachelhaus(db_dir: str) -> None:
     delete_file(filename + ".xz")
 
 
+def download_subclusters(db_dir: str, config: dict[str, str] = SUBCLUSTERS) -> None:
+    """ Download subcluster data """
+    db_dir = os.path.join(db_dir, "subclusters", config["version"])
+    rules = os.path.join(db_dir, config["rules_name"])
+    compounds = os.path.join(db_dir, config["compounds_name"])
+    if present_and_checksum_matches(rules, config["rules_checksum"]) \
+            and present_and_checksum_matches(compounds, config["compounds_checksum"]):
+        print("Subclusters data present and checked")
+        return
+
+    print(f"Downloading subclusters {config['version']} data.")
+    archive = config["archive_name"]
+    archive_target = os.path.join(db_dir, archive)
+    url = "/".join([config["base_url"], config["version"], archive])
+    check_diskspace(url)
+    download_if_not_present(url, archive_target, config["archive_checksum"])
+    filename = unzip_file(archive_target, lzma, lzma.LZMAError)
+    untar_file(filename)
+    delete_file(filename)
+    delete_file(archive_target)
+    assert os.path.exists(rules)
+    assert os.path.exists(compounds)
+
+
 def download_nprs_svm(db_dir: str) -> bool:
     """Download NRPS SVM models"""
     version, name_part = NRPS_SVM_URL.split("/")[-2:]
@@ -524,6 +560,7 @@ def download(args: argparse.Namespace) -> bool:
         download_comparippson_db(args.database_dir, name, **details)
 
     download_stachelhaus(args.database_dir)
+    download_subclusters(args.database_dir, SUBCLUSTERS)
     if not download_nprs_svm(args.database_dir):
         return False
     download_transator(args.database_dir)
