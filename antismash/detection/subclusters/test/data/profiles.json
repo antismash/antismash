@@ -1,0 +1,9 @@
+[
+{"name": "Aminotran_1_2", "description": "Aminotransferase class I and II", "cutoff": 19, "hmm_path": "rule_hmms/Aminotran_1_2.hmm", "accession": "PF00155.28"},
+{"name": "Chal_sti_synt_C", "description":"Chalcone and stilbene synthases, C-terminal domain", "cutoff": 27, "hmm_path": "rule_hmms/Chal_sti_synt_C.hmm", "accession": "PF02797.22"},
+{"name": "ECH_1", "description": "Enoyl-CoA hydratase/isomerase", "cutoff": 27, "hmm_path": "rule_hmms/ECH_1.hmm", "accession": "PF00378.26"},
+{"name": "FMN_dh", "description": "FMN-dependent dehydrogenase", "cutoff": 24, "hmm_path": "rule_hmms/FMN_dh.hmm", "accession": "PF01070.25"},
+{"name": "Glyoxalase", "description": "Glyoxalase/Bleomycin resistance protein/Dioxygenase superfamily", "cutoff": 20, "hmm_path": "rule_hmms/Glyoxalase.hmm", "accession": "PF00903.32"},
+{"name": "PDH_C", "description": "Prephenate dehydrogenase, dimerization domain", "cutoff": 22, "hmm_path": "rule_hmms/PDH_C.hmm", "accession": "PF20463.4"},
+{"name": "PDH_N", "description": "Prephenate dehydrogenase, nucleotide-binding domain", "cutoff": 26, "hmm_path": "rule_hmms/PDH_N.hmm", "accession": "PF02153.24"}
+]
