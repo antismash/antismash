@@ -69,6 +69,10 @@ MITE = {
     "metadata": "4a83153df89ae754533ad7701c7407fc5d4b50fd09fae3654e52cc14e43aa202",
 }
 
+NRPS_SVM_URL = "https://dl.secondarymetabolites.org/releases/nrps_svm/3.0/models.tar.xz"
+NRPS_SVM_ARCHIVE_CHECKSUM = "cb40e0c7e33545183a656d872e3d436225d02a61e6126c507006d9ca819da953"
+NRPS_SVM_CHECKSUMS_COLLECTION = "c281f0fb0425bef874dbfdac3f6392286f24f646eaf84ce65fa16be7ca1f80b6"
+
 RESFAM_URL = "https://dl.secondarymetabolites.org/releases/resfams/Resfams.hmm.gz"
 RESFAM_ARCHIVE_CHECKSUM = "ae1e4be5a4a4ef5f669d36daddb94020df0ec41c448a21c642bdeca43abed342"
 RESFAM_CHECKSUM = "780a0afdaa8c7a85d1b31367da66363c5b86ab8bc4a7288a8598f137cf55fbc0"
@@ -91,10 +95,6 @@ SUBCLUSTERS = {
     "compounds_checksum": "df6d6e9f01136f67dc5760fae1ae2cfb5f3f3ebb590adbb6b8b6b531908857cf",
     "version": "1.0",
 }
-
-NRPS_SVM_URL = "https://dl.secondarymetabolites.org/releases/nrps_svm/2.0/models.tar.xz"
-NRPS_SVM_ARCHIVE_CHECKSUM = "501bea0cb5048405c6bbf3e6cb05975e927117c4a080f02f452f86c0eb08c132"
-NRPS_SVM_CHECKSUMS_COLLECTION = "9e53bfd3ab4076d52fcb651831561a2bb8325eff0a7a074f8287fe0ba4e78f54"
 
 TRANSATOR_URL = "https://dl.secondarymetabolites.org/releases/transATor/transATor_2023.02.23.tar.xz"
 TRANSATOR_ARCHIVE_CHECKSUM = "1e6cc5ab5aa0c70e26da47097520a49be754967f330c2857895b211e7601751c"
