@@ -19,10 +19,9 @@
                 <tr>
                   <th>Class</th>
                   <th>Subclass</th>
-                  <th>Product name</th>
-                  <th>Chain length</th>
-                  <th>Initial cyclisations</th>
-                  <th>Functional groups</th>
+                  <th>Carbons</th>
+                  <th>Cyclisations</th>
+                  <th>Compound</th>
                   <th>Structure</th>
                   <th>MARTS-DB</th>
                 </tr>
@@ -31,25 +30,42 @@
                 {% for product in prediction.products %}
                 <tr>
                   <td>{{ product.biosynthetic_class }}</td>
-                  <td>{{ product.biosynthetic_subclass }} </td>
-                  <td>{{ product.get_compound_name() }}</td>
+                  <td>
+                  {% if product.biosynthetic_subclass %}
+                    {{ product.biosynthetic_subclass }}
+                  {% else %}
+                    N/A
+                  {% endif %}
+                  </td>
                   <td>C{{ product.chain_length }}</td>
                   <td>{{ product.get_cyclisations_description() }}</td>
-                  <td>{{ product.get_functional_groups_description() }}</td>
                   <td>
-                    {% if product.smiles %}
+                  {% if product.single_compound %}
+                    {{ product.get_compound_name() }}
+                  {% else %}
+                    N/A
+                  {% endif %}
+                  </td>
+                  <td>
+                  {% if product.smiles %}
                       {% set id = "terpene-cluster" ~ cluster.get_protocluster_number() ~ "-product" ~ loop.index %}
                       {{ show_compound(id, product.smiles) }}
                       {% if not product.single_compound %}
                         <div class="structure-caption">Intermediate carbocation</div>
                       {% endif %}
-                    {% endif %}
+                  {% else %}
+                    N/A
+                  {% endif %}
                   </td>
                   <td>
+                  {% if product.marts %}
                     {% for id in product.marts %}
                       {% set short_id = id.replace("marts_","") %}
                       <a class="external-link" href="https://tpsdb.uochb.cas.cz/record/{{id}}" target="_blank">{{short_id}}</a>
                     {% endfor %}
+                  {% else %}
+                    N/A
+                  {% endif %}
                   </td>
                 </tr>
                 {% endfor %}
