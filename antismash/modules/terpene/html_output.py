@@ -101,7 +101,7 @@ def format_motifs(prediction: DomainPrediction) -> Markup:
             motif_string = (
                 "<tr>"
                 f"<td>{motif.name}:&emsp;</td>"
-                f"<td>{motif.sequence} ({motif.start+1} - {motif.end}), {status}</td>"
+                f"<td>{motif.sequence} ({motif.start+1} - {motif.end} aa), {status}</td>"
                 "</tr>"
             )
         else:
