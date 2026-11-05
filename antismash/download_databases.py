@@ -78,11 +78,11 @@ RESFAM_ARCHIVE_CHECKSUM = "ae1e4be5a4a4ef5f669d36daddb94020df0ec41c448a21c642bde
 RESFAM_CHECKSUM = "780a0afdaa8c7a85d1b31367da66363c5b86ab8bc4a7288a8598f137cf55fbc0"
 
 SMCOGS = {
-    "version": "1.0",
+    "version": "2.0",
     "base_url": "https://dl.secondarymetabolites.org/releases/smcogs/",
     "archive_name": "smcogs.tar.xz",
-    "archive_checksum": "6ef19956b5a09848f1c2b9f46cf1503ffcff1f4fc4749316d8465fa38c83c05d",
-    "hmm_checksum": "85f119de333e741733274c54b2f55443fe25340a9f4510ba9972faf668dd8273",
+    "archive_checksum": "f1f16a35c6ec25cacce671f29bf6c81c6dffcaebfc5a4348aaba6fa6621543cb",
+    "hmm_checksum": "4e93ffc9e82e01dc8669051afd59e127b9311e3dda836e14c76c105d6aa78c55",
 }
 
 TIGRFAM_URL = "https://dl.secondarymetabolites.org/releases/tigrfam/TIGRFam.hmm.gz"

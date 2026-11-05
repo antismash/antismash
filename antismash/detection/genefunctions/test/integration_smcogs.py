@@ -61,7 +61,7 @@ class TestSMCOGs(unittest.TestCase):
         cds = helpers.DummyCDS(0, len(translation))
         cds.translation = translation
         results = smcogs.classify([cds], get_config())
-        assert results.best_hits[cds.get_name()].reference_id == "SMCOG1212"
+        assert results.best_hits[cds.get_name()].reference_id == "SMCOG1212.2"
         record = helpers.DummyRecord(seq=translation)
         record.add_cds_feature(cds)
         record.add_protocluster(helpers.DummyProtocluster(0, len(translation)))
@@ -70,19 +70,21 @@ class TestSMCOGs(unittest.TestCase):
         results.add_to_record(record)
         gene_functions = cds.gene_functions.get_by_tool("smcogs")
         assert len(gene_functions) == 1
-        assert str(gene_functions[0]).startswith("transport (smcogs) SMCOG1212: sodium:dicarboxylate symporter")
+        assert str(gene_functions[0]) == (
+            "transport (smcogs) SMCOG1212.2: dicarboxylate:cation symporter"
+        )
 
     def test_results_reconstruction(self):
         results = smcogs.classify(self.record.get_cds_features(), self.options)
         assert results.tool == "smcogs"
-        expected_description = "SMCOG1155: Lantibiotic dehydratase domain protein"
+        expected_description = "SMCOG1155.1: Lantibiotic dehydratase domain protein"
         assert results.best_hits["nisB"].get_full_description() == expected_description
 
         raw = json.dumps(results.to_json())
         reconstructed = smcogs.regenerate_results(json.loads(raw))
         assert reconstructed.tool == "smcogs"
         best = reconstructed.best_hits["nisB"]
-        assert best.reference_id == "SMCOG1155"
+        assert best.reference_id == "SMCOG1155.1"
         assert best.get_full_description() == expected_description
         assert json.loads(json.dumps(reconstructed.to_json())) == json.loads(raw)
 
