@@ -13,8 +13,14 @@ from ..errors import SecmetInvalidInputError
 from .cds_motif import CDSMotif
 from .feature import Feature, FeatureLocation, Location, pop_locus_qualifier
 from ..locations import build_location_from_others, location_from_string
-from ..qualifiers.prepeptide_qualifiers import RiPPQualifier
-from ..qualifiers.prepeptide_qualifiers import rebuild_qualifier
+from ..qualifiers.prepeptide_qualifiers import (
+    DetailValue,
+    RiPPQualifier,
+    check_details,
+    details_from_qualifiers,
+    details_to_qualifiers,
+    rebuild_qualifier,
+)
 
 T = TypeVar("T", bound="Prepeptide")
 
@@ -27,7 +33,7 @@ class Prepeptide(CDSMotif):  # pylint: disable=too-many-instance-attributes
     def __init__(self, location: Location, peptide_class: str, core: str, locus_tag: str,
                  tool: str, peptide_subclass: str = None, score: float = 0., monoisotopic_mass: float = 0.,
                  molecular_weight: float = 0., alternative_weights: List[float] = None,
-                 leader: str = "", tail: str = "") -> None:
+                 leader: str = "", tail: str = "", details: dict[str, DetailValue] | None = None) -> None:
         """
             Arguments:
                 peptide_class: the kind of prepeptide, e.g. 'lanthipeptide', 'thiopeptide'
@@ -41,6 +47,7 @@ class Prepeptide(CDSMotif):  # pylint: disable=too-many-instance-attributes
                 alternative_weights: a list of alternative weights for the prepeptide
                 leader: the sequence of the leader, if it exists
                 tail: the sequence of the tail, if it exists
+                details: type-specific details of the prepeptide, e.g. the number of bridges
         """
         if not tool:
             raise ValueError("tool must not be empty or None")
@@ -63,6 +70,9 @@ class Prepeptide(CDSMotif):  # pylint: disable=too-many-instance-attributes
         self.alternative_weights: List[float] = []
         if alternative_weights is not None:
             self.alternative_weights = [float(weight) for weight in alternative_weights]
+
+        self.details = dict(details or {})
+        check_details(self.details)
 
         self.detailed_information: Optional[RiPPQualifier] = None
 
@@ -174,6 +184,7 @@ class Prepeptide(CDSMotif):  # pylint: disable=too-many-instance-attributes
         if self.alternative_weights:
             weights = map(lambda x: f"{x:0.1f}", self.alternative_weights)
             core.qualifiers['alternative_weights'] = list(weights)
+        core.qualifiers.update(details_to_qualifiers(self.details))
 
         features.append(core)
 
@@ -225,7 +236,8 @@ class Prepeptide(CDSMotif):  # pylint: disable=too-many-instance-attributes
             float(leftovers.pop("score")[0]),
             float(leftovers.pop("monoisotopic_mass")[0]),
             float(leftovers.pop("molecular_weight")[0]),
-            alt_weights, leader, tail
+            alt_weights, leader, tail,
+            details=details_from_qualifiers(leftovers),
         )
 
     def to_json(self) -> Dict[str, Any]:
