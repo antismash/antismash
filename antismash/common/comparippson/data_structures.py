@@ -77,6 +77,20 @@ class Hit(JsonConvertible):
         """
         return self.match_count / max(self.query.full_length, self.reference.full_length)
 
+    def get_length_note(self, segment: Segment) -> str:
+        """ Builds a note of the full length of the given segment's sequence,
+            if the alignment stops short of the end of that sequence.
+
+            Arguments:
+                segment: the query or reference segment of the hit
+
+            Returns:
+                the note, e.g. "(of 26)", or an empty string if not relevant
+        """
+        if segment.end >= segment.full_length:
+            return ""
+        return f"(of {segment.full_length})"
+
     def get_consensus(self, space: str = " ") -> str:
         """ Returns the consensus string for the hit, with the same character for
             matches, '+' for strongly conserved mismatches, and the given "space"
