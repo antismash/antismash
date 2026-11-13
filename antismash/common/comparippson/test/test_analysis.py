@@ -158,10 +158,33 @@ class TestMultiDBResults(unittest.TestCase):
         for val in RIPP_CLASSES.values():
             assert f'class="{val}"' not in none
 
+    def test_length_note_rendered(self):
+        # the default dummy hit aligns a full query of 5 to part of a reference of 12
+        html = self.results.get_html_for_query("first")
+        assert "(of 12)" in html
+        assert "(of 5)" not in html
+
     def test_empty(self):
         results = analysis.MultiDBResults([], {})
         assert results.by_query == {}
         results.get_html_for_query("some key")
+
+
+class TestSegment(unittest.TestCase):
+    def test_length_note(self):
+        cases = [
+            # alignment reaches the end of the sequence, so no note
+            ((1, 14, 14), ""),
+            # a trimmed start doesn't need a note if the alignment reaches the end
+            ((13, 26, 26), ""),
+            # the alignment stops before the end of the sequence
+            ((1, 14, 26), "(of 26)"),
+            ((2, 4, 5), "(of 5)"),
+        ]
+        for (start, end, full_length), expected in cases:
+            with self.subTest(start=start, end=end, full_length=full_length):
+                segment = create_dummy_segment("A" * (end - start + 1), start, end, full_length)
+                assert segment.get_length_note() == expected
 
 
 class TestHits(unittest.TestCase):

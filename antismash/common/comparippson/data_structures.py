@@ -57,6 +57,17 @@ class Segment(JsonConvertible):
     end: int
     full_length: int
 
+    def get_length_note(self) -> str:
+        """ Builds a note of the full length of the segment's sequence,
+            if the alignment stops short of the end of that sequence.
+
+            Returns:
+                the note, e.g. "(of 26)", or an empty string if not relevant
+        """
+        if self.end >= self.full_length:
+            return ""
+        return f"(of {self.full_length})"
+
 
 @dataclass(frozen=True)
 class Hit(JsonConvertible):
