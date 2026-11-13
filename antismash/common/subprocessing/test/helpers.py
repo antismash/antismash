@@ -19,6 +19,9 @@ class DummyConfig:
         self.executables = DummyConfig.DummyExecutables(paths)
         self.cpus = cpus
 
+    def get(self, key, default=None):
+        return getattr(self, key, default)
+
 
 class DummyResult(subprocessing.RunResult):
     """ A dummy object for mocking subprocessing.base.execute """
