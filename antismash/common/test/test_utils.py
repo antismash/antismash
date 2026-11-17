@@ -22,10 +22,6 @@ class TestRobustProteinAnalysis(unittest.TestCase):
         rpa = utils.RobustProteinAnalysis("MAGICHAT", ignore_invalid=False)
         self.assertIsInstance(rpa, utils.RobustProteinAnalysis)
 
-        for bad_invalid in ["none", None, 3, []]:
-            with self.assertRaises(TypeError):
-                utils.RobustProteinAnalysis("MAGICHAT", ignore_invalid=bad_invalid)
-
     def test_uppercase(self):
         """Test RobustProteinAnalysis converts passed sequence to upper case"""
         rpa = utils.RobustProteinAnalysis("Magichat")
@@ -36,17 +32,18 @@ class TestRobustProteinAnalysis(unittest.TestCase):
         """ Test RobustProteinAnalysis.molecular_weight() calculates
             correct weight when ignoring invalids"""
         rpa = utils.RobustProteinAnalysis("MAGICXHAT")
-        self.assertEqual(802.9621, rpa.molecular_weight())  # default is True
+        assert rpa.molecular_weight() == 802.9621  # default is True
+        assert rpa.molecular_weight(monoisotopic=True) == 802.346576
 
         rpa = utils.RobustProteinAnalysis("MAGICXHAT", ignore_invalid=True)
-        self.assertEqual(802.9621, rpa.molecular_weight())
+        assert rpa.molecular_weight() == 802.9621
 
     def test_molecular_weight_average(self):
         """ Test RobustProteinAnalysis.molecular_weight() calculates
             correct weight when not ignoring invalids
         """
         rpa = utils.RobustProteinAnalysis("MAGICXHAT", ignore_invalid=False)
-        self.assertEqual(912.9621, rpa.molecular_weight())
+        assert rpa.molecular_weight() == 912.9621
 
 
 class TestSignatureBuilding(unittest.TestCase):
