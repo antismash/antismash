@@ -17,7 +17,7 @@ from Bio.Seq import Seq
 from MOODS import tools, scan
 
 from antismash.config import get_config
-from antismash.common import json as jsonlib, path
+from antismash.common import json as jsonlib, path, subprocessing
 from antismash.common.module_results import ModuleResults
 from antismash.common.secmet import Record
 from antismash.common.secmet.features import Feature, Region
@@ -530,6 +530,26 @@ def get_cross_origin_areas(record: Record, region: Region, start_overlap: int,
                            start_overlap, upstream_range)
 
 
+def _run_on_region(sequence: str, region_start: int, matrices: list[Matrix],
+                   pvalue: float,
+                   ) -> list[list[Hit]]:
+    """ Runs on a single region with simple args for faster pickling when running
+        in parallel.
+
+        Arguments:
+            sequence: the sequence of the region's location
+            region_start: the start of the region for use as an offset to build
+                          correct locations
+            matrices: the PWMs to run
+            pvalue: the cutoff p-value
+
+        Returns:
+            a list of all hits within the region
+    """
+    background = get_bg_distribution(sequence)
+    return run_moods(sequence, background, matrices, pvalue, region_start)
+
+
 def run_tfbs_finder(record: Record, pvalue: float, start_overlap: int, upstream_range: int,
                     matrix_path: str = PWM_PATH) -> TFBSFinderResults:
     """Run TFBS finder on a given record
@@ -545,10 +565,13 @@ def run_tfbs_finder(record: Record, pvalue: float, start_overlap: int, upstream_
     """
     hits_by_region = {}
     matrices = load_matrices(matrix_path)
-    for region in record.get_regions():
-        sequence = region.extract(record.seq)
-        background = get_bg_distribution(sequence)
-        moods_results = run_moods(sequence, background, matrices, pvalue, region.start)
+
+    chunked_args = [
+        [region.extract(record.seq), region.start, matrices, pvalue]
+        for region in record.get_regions()
+    ]
+    per_region = subprocessing.parallel_function(_run_on_region, chunked_args)
+    for moods_results, region in zip(per_region, record.get_regions()):
         areas: list[tuple[int, int]] = []
         if region.crosses_origin():
             areas = get_cross_origin_areas(record, region, start_overlap, upstream_range)
