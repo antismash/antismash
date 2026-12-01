@@ -1,0 +1,4 @@
+cluster,organism,ncbi_accession,ncbi_url,core_gene,predicted_start_gene,predicted_end_gene,llr_cutoff,predicted_motif,
+butyrolactone III,Aspergillus terreus ATCC 20542,JAAWWR010000005.1,https://www.ncbi.nlm.nih.gov/nuccore/JAAWWR010000005.1,HFD88_001671,HFD88_001653,HFD88_001671,18.5,CCTTGC,
+penicillin G,Penicillium chrysogenum P2niaD18,CM002799.1,https://www.ncbi.nlm.nih.gov/nuccore/CM002799.1,EN45_082630,EN45_082370,EN45_082680,18.5,CGG-N2-CCG,
+aflatoxin,Aspergillus nidulans FGSC A4 chromosome IV,BN001304,https://www.ncbi.nlm.nih.gov/nuccore/BN001304,ANIA_07825,ANIA_11572,ANIA_07825,18.5,TCG-N5-CGA

@@ -32,7 +32,7 @@ def get_arguments() -> ModuleArgs:
 
 def is_enabled(options: ConfigType) -> bool:
     """Return whether the module is enabled."""
-    return options.boundaries_fungal
+    return options.boundaries_fungal and not options.is_module_excluded(NAME)
 
 
 def check_options(options: ConfigType) -> list[str]:

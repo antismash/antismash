@@ -7,11 +7,14 @@ from typing import cast
 import unittest
 from unittest.mock import patch
 
+import antismash
 from antismash.common.secmet import Record
+from antismash.common.test import helpers
 from antismash.config import build_config, destroy_config
 from antismash.custom_typing import AntismashModule
 from antismash.detection import fungal_boundary
 from antismash.detection.fungal_boundary.config import config
+from antismash.detection.fungal_boundary.prediction import BoundaryPrediction
 
 
 RECORD_PATH = (
@@ -35,7 +38,27 @@ def _run_saved_record() -> fungal_boundary.BoundaryDetectionResults:
 class TestFungalBoundaryIntegration(unittest.TestCase):
     """Check boundary predictions on a record"""
 
-    def test_saved_record(self) -> None:
+    def test_regeneration(self) -> None:
+        """Check that a saved boundary prediction preserves its motif evidence."""
+        self.addCleanup(destroy_config)
+        module_args = helpers.build_module_limitation_arg([fungal_boundary], include_all_outputs=False)
+        options = build_config(module_args + ["--taxon", "fungi", "--boundaries-fungal"],
+                               isolated=True, modules=antismash.get_all_modules())
+        genbank = helpers.get_path_to_nisin_genbank()
+        prediction = BoundaryPrediction(
+            anchor_id="nisA", start=827, end=5903, motif_type="inverted",
+            motif_string_dna="ACG-N4-CGT", motif_counts={"nisA": 2, "nisB": 1, "nisT": 3},
+        )
+        expected = fungal_boundary.BoundaryDetectionResults("HM219853.1", [prediction])
+
+        with patch.object(fungal_boundary, "predict_boundaries", return_value=expected) as predict:
+            results = helpers.run_and_regenerate_results_for_module(genbank, fungal_boundary, options)
+
+        predict.assert_called_once()
+        self.assertEqual(results.record_id, expected.record_id)
+        self.assertEqual(results, expected)
+
+    def test_record(self) -> None:
         """Check the reported anchors, boundaries and motifs."""
         mock_bg: dict[int, float] = {}
         for motif_id in range(config.n_motifs):
