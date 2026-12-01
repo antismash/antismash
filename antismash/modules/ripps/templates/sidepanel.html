@@ -1,0 +1,58 @@
+<div class="more-details">
+  <div class="heading">
+    <span>RiPP precursors</span>
+    {{ help_tooltip(tooltip, "ripps-side") }}
+  </div>
+{% if sections %}
+  <dl class="prediction-text">
+  {% for section in sections %}
+    {% for group in section.groups %}
+      {% for view in group.views %}
+    <dt>
+      {{ cds_selector_span(view.name | e, additional_classes=["serif"]) }} - {{ section.ripp_type.description }}
+    </dt>
+      <dd>Score: {{ '%0.1f' | format(view.precursor.score.total) }}</dd>
+      {% if view.precursor.new_orf %}
+      <dd>Unannotated ORF</dd>
+      {% endif %}
+      {% if not view.cores %}
+      <dd>Core not predicted</dd>
+      {% endif %}
+      {% for core in view.cores %}
+        {% if view.cores | length > 1 %}
+      <dd>Core {{ loop.index }}: {{ core.sequence }}{% if core.rejected %} (no product predicted){% endif %}</dd>
+        {% endif %}
+        {% if not core.rejected %}
+          {% set product = core.product %}
+          {% if product.subclass %}
+      <dd>Subclass: {{ product.subclass }}</dd>
+          {% endif %}
+      <dd>Monoisotopic mass: {{ '%0.1f' | format(product.masses.monoisotopic) }} Da</dd>
+      <dd>Molecular weight: {{ '%0.1f' | format(product.masses.average) }} Da</dd>
+          {% if product.details or product.masses.alternatives %}
+      <dd>
+        Additional details {{ collapser_start(target=view.name, level="none") }}
+        {% for key, value in product.details.items() %}
+        <div>{{ detail_name(key) }}: {{ detail_value(value) }}</div>
+        {% endfor %}
+        {% if product.masses.alternatives %}
+        <dl>
+          <dt>Alternative weights</dt>
+          {% for weight in product.masses.alternatives %}
+          <dd><span class="alt-weight">{{ '%0.1f' | format(weight) }} Da</span></dd>
+          {% endfor %}
+        </dl>
+        {% endif %}
+        {{ collapser_end() }}
+      </dd>
+          {% endif %}
+        {% endif %}
+      {% endfor %}
+      {% endfor %}
+    {% endfor %}
+  {% endfor %}
+  </dl>
+{% else %}
+  <div class="prediction-text">No RiPP precursors predicted.</div>
+{% endif %}
+</div>

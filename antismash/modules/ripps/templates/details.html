@@ -1,0 +1,81 @@
+<div class="details">
+  <div class="heading">
+    <span>RiPP precursor predictions</span>
+    {{ help_tooltip(tooltip, "ripps-body") }}
+  </div>
+  <div class="details-text ripp-body">
+  {% if not sections %}
+    No RiPP precursors predicted.
+  {% else %}
+    <style>
+    {% for section in sections %}
+      {{ section.css }}
+    {% endfor %}
+    </style>
+    {% for section in sections %}
+      <h4>{{ section.ripp_type.description }}</h4>
+      <hr>
+      <div class="ripp-type-body">
+        <div class="ripp-type-motifs">
+          {% for group in section.groups %}
+            {% set first = group.first %}
+          <div class="ripp-motif">
+            {% for view in group.views %}
+            <div class="ripp-name">
+              {{ cds_selector_span(view.name | e, additional_classes=["serif"]) }}
+              {%- if view.precursor.new_orf %} (unannotated ORF){% endif %}
+            </div>
+              {% if view.leader %}
+            <div class="ripp-segment-type">Leader:</div>
+            <div class="ripp-segment-sequence">{{ view.leader }}</div>
+              {% endif %}
+            {% endfor %}
+            {% if first.cores %}
+              {% for core in first.cores %}
+            <div class="ripp-segment-type">
+              {%- if group.views | length > 1 %}Shared core{% else %}Core{% endif %}
+              {%- if first.cores | length > 1 %} {{ loop.index }}{% endif %}
+              {%- if core.rejected %} (no product predicted)
+              {% endif %}:</div>
+                {% if core.rejected %}
+            <div class="ripp-segment-sequence">{{ core.sequence }}</div>
+                {% else %}
+            <div class="ripp-segment-sequence">{{ section.render(core.sequence) }}</div>
+                  {% for alternative in section.alternative_views %}
+            <div class="ripp-segment-type">{{ alternative.label }}:</div>
+            <div class="ripp-segment-sequence ripp-alternative">{{ section.render(core.sequence, alternative) }}</div>
+                  {% endfor %}
+                {% endif %}
+              {% endfor %}
+              {% if first.tail %}
+            <div class="ripp-segment-type">Tail:</div>
+            <div class="ripp-segment-sequence">{{ first.tail }}</div>
+              {% endif %}
+            {% else %}
+            <div class="ripp-segment-type">Precursor (core not predicted):</div>
+            <div class="ripp-segment-sequence">{{ section.render(first.precursor.cds.translation) }}</div>
+            {% endif %}
+            {% if comparippson %}
+              {% for query in group.queries %}
+                {{ comparippson.get_html_for_query(query, class_mapping=section.class_mapping) }}
+              {% endfor %}
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% set legend = section.legend %}
+        {% if legend %}
+        <div class="ripp-legend">
+          <h4>Legend:</h4>
+          <div>
+            {% for entry in legend %}
+            <span{% if entry.css_class %} class="{{ entry.css_class }}"{% endif %}>{{ entry.text }}</span>: {{ entry.label }}<br>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    {% endfor %}
+  {% endif %}
+  </div>
+</div>
