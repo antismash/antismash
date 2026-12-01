@@ -293,7 +293,7 @@ class ReadableFullPathAction(FullPathAction):
         if os.path.isdir(path):
             raise argparse.ArgumentError(self, f"{values!r} is a directory")
         if not os.path.isfile(path):
-            raise argparse.ArgumentError(self, f"{values!r} does not exist")
+            raise argparse.ArgumentError(self, f"{values!r} is not a file")
         if not os.access(path, os.R_OK):
             raise argparse.ArgumentError(self, f"{values!r}: permission denied")
         super().__call__(parser, namespace, values, option_string)
@@ -701,21 +701,6 @@ def debug_options() -> ModuleArgs:
                      action=argparse.BooleanOptionalAction,
                      default=True,
                      help="Create a ZIP file of the output (default: %(default)s)")
-    group.add_option('--summary-gbk',
-                     dest='summary_gbk',
-                     action=argparse.BooleanOptionalAction,
-                     default=True,
-                     help="Create a GenBank summary file (default: %(default)s)")
-    group.add_option('--compress-summary',
-                     dest='compress_summary',
-                     action=argparse.BooleanOptionalAction,
-                     default=False,
-                     help="Use gzip to compress the GenBank summary file (default: %(default)s)")
-    group.add_option('--region-gbks',
-                     dest='region_gbks',
-                     action=argparse.BooleanOptionalAction,
-                     default=True,
-                     help="Create a GenBank file for each region (default: %(default)s)")
     group.add_option('--compress-json',
                      dest='compress_json',
                      action=argparse.BooleanOptionalAction,
