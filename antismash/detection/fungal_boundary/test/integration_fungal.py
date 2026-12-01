@@ -8,6 +8,7 @@ import unittest
 from unittest.mock import patch
 
 import antismash
+from antismash.common import path
 from antismash.common.secmet import Record
 from antismash.common.test import helpers
 from antismash.config import build_config, destroy_config
@@ -15,13 +16,10 @@ from antismash.custom_typing import AntismashModule
 from antismash.detection import fungal_boundary
 from antismash.detection.fungal_boundary.config import config
 from antismash.detection.fungal_boundary.prediction import BoundaryPrediction
+from antismash.outputs import gbk
 
 
-RECORD_PATH = (
-    "antismash/detection/fungal_boundary/test/data/"
-    "ANIA_07825_15genes_only_promoters.gbk"
-)
-
+RECORD_PATH = path.get_full_path(__file__, "data", "ANIA_07825_15genes_only_promoters.gbk")
 
 def _run_saved_record() -> fungal_boundary.BoundaryDetectionResults:
     """Run the detection module on a subset of Aspergillus nidulans BN001304.1 contig."""
@@ -41,18 +39,23 @@ class TestFungalBoundaryIntegration(unittest.TestCase):
     def test_regeneration(self) -> None:
         """Check that a saved boundary prediction preserves its motif evidence."""
         self.addCleanup(destroy_config)
-        module_args = helpers.build_module_limitation_arg([fungal_boundary], include_all_outputs=False)
+        # The regeneration helper reads the GenBank summary produced by the run.
+        module_args = helpers.build_module_limitation_arg(
+            [fungal_boundary, gbk], include_all_outputs=False,
+        )
         options = build_config(module_args + ["--taxon", "fungi", "--boundaries-fungal"],
                                isolated=True, modules=antismash.get_all_modules())
-        genbank = helpers.get_path_to_nisin_genbank()
+        record = Record.from_genbank(RECORD_PATH, taxon="fungi")[0]
+        first, second, third = record.get_cds_features()[:3]
         prediction = BoundaryPrediction(
-            anchor_id="nisA", start=827, end=5903, motif_type="inverted",
-            motif_string_dna="ACG-N4-CGT", motif_counts={"nisA": 2, "nisB": 1, "nisT": 3},
+            anchor_id=first.get_name(), start=int(first.location.start), end=int(third.location.end),
+            motif_type="inverted", motif_string_dna="ACG-N4-CGT",
+            motif_counts={first.get_name(): 2, second.get_name(): 1, third.get_name(): 3},
         )
-        expected = fungal_boundary.BoundaryDetectionResults("HM219853.1", [prediction])
+        expected = fungal_boundary.BoundaryDetectionResults(record.id, [prediction])
 
         with patch.object(fungal_boundary, "predict_boundaries", return_value=expected) as predict:
-            results = helpers.run_and_regenerate_results_for_module(genbank, fungal_boundary, options)
+            results = helpers.run_and_regenerate_results_for_module(RECORD_PATH, fungal_boundary, options)
 
         predict.assert_called_once()
         self.assertEqual(results.record_id, expected.record_id)
