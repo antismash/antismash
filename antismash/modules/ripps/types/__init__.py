@@ -17,6 +17,7 @@ from ._base import (
     ContextScoring,
     CoreFinder,
     DynamicRequirement,
+    Hit,
     LeaderTail,
     MultiCore,
     NoCore,
@@ -25,6 +26,7 @@ from ._base import (
     Requirement,
     RiPPType,
     Scoring,
+    Target,
     _prefixed,
 )
 from ._product import (
@@ -45,6 +47,7 @@ __all__ = [
     "DomainDistance",
     "DynamicRequirement",
     "GenomicContext",
+    "Hit",
     "LeaderTail",
     "MultiCore",
     "NoCore",
@@ -55,8 +58,10 @@ __all__ = [
     "Requirement",
     "RiPPType",
     "Scoring",
+    "Target",
     "_prefixed",
 ]
+
 
 def _find_type_modules() -> list[ModuleType]:
     """ Find all modules containing RiPPType instances. """
@@ -122,6 +127,7 @@ def _extract_products(products: dict[str, RiPPType], var: RiPPType) -> list[str]
         products[product] = var
     return errors
 
+
 def _extract_requirements(requirements: dict[str, Requirement], var: RiPPType) -> list[str]:
     errors: list[str] = []
     for requirement in var.get_all_requirements():
@@ -133,6 +139,7 @@ def _extract_requirements(requirements: dict[str, Requirement], var: RiPPType) -
             continue
         requirements[requirement.id] = requirement
     return errors
+
 
 ALL_RIPPS: dict[str, RiPPType] = collect_types(_find_type_modules())
 

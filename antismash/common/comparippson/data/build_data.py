@@ -12,8 +12,9 @@ import sys
 from typing import Any, Dict, List
 
 from antismash.common import json
-from antismash.common.secmet.locations import location_from_string
+from antismash.common.serialiser import record_from_json
 from antismash.config.args import ReadableFullPathAction
+from antismash.modules.ripps.results import RiPPResults
 
 
 @dataclass
@@ -126,24 +127,19 @@ def gather_entries(files: List[str]) -> List[Entry]:
             # restore truncated names if possible
             if accession.endswith(".."):
                 accession = record["annotations"]["accessions"][0]
-            for name in ("lanthipeptides", "lassopeptides", "sactipeptides", "thiopeptides"):
-                results = record["modules"].get(f"antismash.modules.{name}")
-                if not results:
-                    continue
-                ripp_type = name.title()
-                # some RiPP modules keep motifs in different layouts
-                if name == "thiopeptides":
-                    motifs = results["motifs"]
-                else:
-                    motifs = []
-                    for _locus, motifs_for_locus in results["motifs"].items():
-                        motifs.extend(motifs_for_locus)
-                for motif in motifs:
-                    assert isinstance(motif, dict), (name, motif)
-                    location = location_from_string(motif["location"])
-                    locus = motif["locus_tag"]
-                    entries.append(AntismashEntry(accession, locus, ripp_type, len(entries) + 1,
-                                                  motif["core"], location.start, location.end))
+            modules = record["modules"]
+            if "antismash.modules.ripps" in modules:
+                rebuilt = record_from_json(record, data.get("taxon", "bacteria"))
+                ripp_results = RiPPResults.from_json(modules["antismash.modules.ripps"], rebuilt)
+                if ripp_results is None:
+                    raise ValueError(f"Cannot read RiPP results for {accession} in {json_path}")
+                for precursor in ripp_results.precursors:
+                    for motif in precursor.prepeptides:
+                        entries.append(AntismashEntry(
+                            accession, motif.get_name(), precursor.ripp_type.description,
+                            len(entries) + 1, motif.core, int(motif.location.start), int(motif.location.end),
+                        ))
+                continue
 
     for filename in files:
         get_entries_from_file(filename)

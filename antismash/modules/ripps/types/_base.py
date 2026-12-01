@@ -6,12 +6,15 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Callable, Collection
+from abc import ABC, abstractmethod
+from collections import defaultdict
+from collections.abc import Callable, Collection, Sequence
 from dataclasses import dataclass, field
 from enum import StrEnum, auto
 from pathlib import Path
 from typing import Any, assert_never
 
+from antismash.common import subprocessing
 from antismash.common.hmmer import ensure_database_pressed
 from antismash.common.secmet import CDSFeature
 from antismash.modules.ripps.chemistry import AMINO_ACIDS
@@ -103,7 +106,6 @@ class CandidateConstraints:
 
         return CandidateValidation(valid=True, anchor_info=info)
 
-
     def validate(self) -> list[str]:
         """ Validates the candidate constraints and returns a list of errors. """
         errors: list[str] = []
@@ -141,7 +143,37 @@ def find_closest_anchor(
 
 
 @dataclass(frozen=True)
-class Requirement:
+class Target:
+    """ A CDS or new ORF to investigate for RiPP precursor peptide hints """
+    name: str
+    translation: str
+    domains: frozenset[str]
+
+
+@dataclass(frozen=True)
+class Hit:
+    """ A requirement hit against a sequence.
+
+    Attributes:
+        requirement: The requirement that was hit.
+        start: The start index of the hit in the sequence.
+        end: The end index of the hit in the sequence.
+        raw_score: The bitscore for a profile hit, the requirement score otherwise.
+    """
+    requirement: Requirement
+    start: int
+    end: int
+    raw_score: float
+
+    def __post_init__(self) -> None:
+        if self.start < 0:
+            raise ValueError(f"Hit start must be non-negative, got {self.start}")
+        if self.start > self.end:
+            raise ValueError(f"Hit start must be <= end, got {self.start} > {self.end}")
+
+
+@dataclass(frozen=True)
+class Requirement(ABC):
     """ The base class for a requirement for a candidate precursor peptide for a RiPP type.
 
     Attributes:
@@ -173,6 +205,31 @@ class Requirement:
             errors.append(f"score must be > 0, got {self.score}")
 
         return errors
+
+    def find_hits(self, targets: Sequence[Target]) -> dict[str, list[Hit]]:
+        """ Find hits for the requirement in a list of targets.
+
+        Arguments:
+            targets: A list of targets to search for hits in.
+        Returns:
+            A dictionary mapping target names to lists of hits.
+        """
+        if not targets:
+            return {}
+
+        # downstream implementations use defaultdict, avoid quietly discarding KeyErrors
+        return dict(self._find_hits(targets))
+
+    @abstractmethod
+    def _find_hits(self, targets: Sequence[Target]) -> dict[str, list[Hit]]:
+        """ Find hits for the requirement in a list of targets.
+
+        Arguments:
+            targets: A list of targets to search for hits in.
+        Returns:
+            A dictionary mapping target names to lists of hits.
+        """
+        raise NotImplementedError
 
 
 @dataclass(frozen=True)
@@ -217,6 +274,45 @@ class ProfileRequirement(Requirement):
 
         return errors
 
+    def _find_hits(self, targets: Sequence[Target]) -> dict[str, list[Hit]]:
+        hits: defaultdict[str, list[Hit]] = defaultdict(list)
+
+        assert targets
+        identifiers = dict(enumerate(targets))
+        fasta = "\n".join(f">{i}\n{t.translation}" for i, t in identifiers.items())
+        threshold = str(self.threshold)
+
+        engine = get_hmm_engine(self.profile)
+        match engine:
+            case HMMEngine.HMMER2:
+                query_results = _find_hmmer2_hits(str(self.profile), fasta, threshold)
+            case HMMEngine.HMMER3:
+                query_results = _find_hmmer3_hits(str(self.profile), fasta, threshold)
+            case _:
+                assert_never(engine)
+
+        for result in query_results:
+            for hit in result.hits:
+                for hsp in hit:
+                    if hsp.bitscore >= self.threshold:
+                        hits[identifiers[int(result.id)].name].append(
+                            Hit(
+                                requirement=self,
+                                start=hsp.query_start,
+                                end=hsp.query_end,
+                                raw_score=hsp.bitscore,
+                            )
+                        )
+        return hits
+
+
+def _find_hmmer2_hits(profile: str, fasta: str, threshold: str) -> list[subprocessing.QueryResult]:
+    return subprocessing.run_hmmpfam2(profile, fasta, extra_args=["-T", threshold])
+
+
+def _find_hmmer3_hits(profile: str, fasta: str, threshold: str) -> list[subprocessing.QueryResult]:
+    opts = ["-T", threshold, "--domT", threshold]
+    return subprocessing.run_hmmscan(profile, fasta, opts=opts)
 
 
 class RegexMatchRegion(StrEnum):
@@ -250,6 +346,36 @@ class RegexRequirement(Requirement):
 
         return errors
 
+    def _find_hits(self, targets: Sequence[Target]) -> dict[str, list[Hit]]:
+        hits: dict[str, list[Hit]] = defaultdict(list)
+
+        compiled = re.compile(self.pattern)
+
+        for target in targets:
+            offset = 0
+            match self.region:
+                case RegexMatchRegion.FULL:
+                    sequence = target.translation
+                case RegexMatchRegion.N_TERMINAL:
+                    sequence = target.translation[:len(target.translation) // 2]
+                case RegexMatchRegion.C_TERMINAL:
+                    offset = len(target.translation) // 2
+                    sequence = target.translation[offset:]
+                case _:
+                    assert_never(self.region)
+
+            pos = 0
+            while (match := compiled.search(sequence, pos)) and pos <= len(sequence):
+                hit = Hit(
+                    requirement=self,
+                    start=match.start() + offset,
+                    end=match.end() + offset,
+                    raw_score=self.score,
+                )
+                hits[target.name].append(hit)
+                pos = match.start() + 1
+
+        return hits
 
 
 @dataclass(frozen=True)
@@ -261,6 +387,21 @@ class DynamicRequirement(Requirement):
     """
     callback: Callable[[str], tuple[int, int] | None]
 
+    def _find_hits(self, targets: Sequence[Target]) -> dict[str, list[Hit]]:
+        hits: dict[str, list[Hit]] = defaultdict(list)
+        for target in targets:
+            coordinates = self.callback(target.translation)
+            if coordinates is not None:
+                start, end = coordinates
+                hit = Hit(
+                    requirement=self,
+                    start=start,
+                    end=end,
+                    raw_score=self.score,
+                )
+                hits[target.name].append(hit)
+
+        return hits
 
 
 class CleavageAnchor(StrEnum):
@@ -676,6 +817,31 @@ class RiPPType:  # pylint: disable=too-many-instance-attributes  # sod off, pyli
             if req not in ret:
                 ret.append(req)
         return ret
+
+    def find_hits(self, targets: Sequence[Target]) -> dict[str, list[Hit]]:
+        """ Find hits for all requirements in a list of targets.
+
+        Arguments:
+            targets: A list of targets to search for hits in.
+        Returns:
+            A dictionary mapping target names to lists of hits.
+        """
+        hits: dict[str, list[Hit]] = defaultdict(list)
+
+        unique_targets = {t.name for t in targets}
+        if len(unique_targets) != len(targets):
+            raise ValueError(f"Duplicate target names found: {len(unique_targets)} unique names "
+                            f"but {len(targets)} targets provided")
+
+        for requirement in self.get_all_requirements():
+            requirement_hits = requirement.find_hits(targets)
+            for name, name_hits in requirement_hits.items():
+                hits[name].extend(name_hits)
+
+        return {
+            name: sorted(name_hits, key=lambda h: (h.start, h.end))
+            for name, name_hits in hits.items() if name_hits
+        }
 
     def prepare_data(self, *, logging_only: bool = False) -> list[str]:
         """ Prepare the data for the RiPP type, return a list of errors. """
