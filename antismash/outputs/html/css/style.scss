@@ -1477,7 +1477,7 @@ ul.dropdown-options {
 
     .ripp-motif {
         display: grid;
-        grid-template-columns: max-content max-content auto;
+        grid-template-columns: max-content max-content minmax(0, 1fr);
         grid-column-gap: 2em;
         margin-bottom: 2em;
 
@@ -1488,8 +1488,14 @@ ul.dropdown-options {
 
         .ripp-segment-sequence {
             @extend .serif;
+            overflow-wrap: anywhere;
         }
-        .ripp-dehydrated {
+
+        .ripp-muted {
+            opacity: 0.5;
+        }
+
+        .ripp-alternative {
             span {
                 padding-left: 0.05em;
                 padding-right: 0.05em;
@@ -1507,6 +1513,30 @@ ul.dropdown-options {
         }
 
     }
+
+    .ripp-motif + .ripp-motif {
+        border-top: 1px dashed #ccc;
+        padding-top: 1em;
+    }
+
+    .ripp-type-body {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: start;
+
+        .ripp-type-motifs {
+            overflow-x: auto;
+        }
+
+        > .ripp-legend {
+            position: static;
+            margin-left: 1em;
+        }
+    }
+}
+
+.ripp-details dt:not(:first-of-type) {
+    padding-top: 1em;
 }
 
 .bubble-legend-container {
