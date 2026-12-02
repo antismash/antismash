@@ -267,6 +267,7 @@ TIGR02278	PaaN-DH: phenylacetic acid degradation protein paaN	563	TIGR02278.hmm
 TfuA	TfuA-like protein	26	PF07812.hmm
 HopA1	HopA1 effector protein family	23	PF17914.hmm
 APH	Phosphotransferase enzyme family	23	PF01636.hmm
+LxmA-like_leader	LxmA-like, leader domain	27	PF28162.hmm
 PPDK_N	Pyruvate phosphate dikinase, AMP/ATP binding domain	20	PF01326.hmm
 TIGR02353	Non-alpha poly amino acid condensation domain	423	TIGR02353.hmm
 Aminotran_3	Aminotransferase class-III	31	PF00202.hmm
