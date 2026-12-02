@@ -22,6 +22,12 @@ OXYGEN_MONOISOTOPIC = 15.994915
 # methyl group added in methylations
 METHYL = 14.03
 METHYL_MONOISOTOPIC = 14.01565
+# aminovinyl-cysteine formation
+AMINOVINYL_CYSTEINE = -46.03
+AMINOVINYL_CYSTEINE_MONOISOTOPIC = -46.00548
+# chlorine gained in halogenation
+CHLORINATION = 34.45
+CHLORINATION_MONOISOTOPIC = 33.96103
 
 
 # All proteinogenic amino acids

@@ -1,0 +1,78 @@
+LOCUS       HQ328852                3024 bp    DNA     linear   BCT 28-MAR-2011
+DEFINITION  Streptomyces venezuelae ATCC 10712 venezuelin gene cluster, complete
+            sequence.
+ACCESSION   HQ328852
+VERSION     HQ328852.1
+KEYWORDS    .
+SOURCE      Streptomyces venezuelae ATCC 10712
+  ORGANISM  Streptomyces venezuelae ATCC 10712
+            Bacteria; Bacillati; Actinomycetota; Actinomycetes;
+            Kitasatosporales; Streptomycetaceae; Streptomyces.
+COMMENT     Trimmed from HQ328852.1 bases 186..3209 by antismash.trim_genbank
+FEATURES             Location/Qualifiers
+     source          1..3024
+                     /mol_type="genomic DNA"
+                     /organism="Streptomyces venezuelae ATCC 10712"
+     CDS             1..2853
+                     /codon_start=1
+                     /gene="venL"
+                     /protein_id="AEA03262.1"
+                     /transl_table=11
+     CDS             2869..3024
+                     /codon_start=1
+                     /gene="venA"
+                     /protein_id="AEA03263.1"
+                     /transl_table=11
+ORIGIN
+        1 atgacgagcc gggttacgga agtcgagctg gaaggactgc tccgcgaggc gctgcacgcc
+       61 acgggtacgg gcgcgcgctg ggcggtcgaa gcggacgaga tgtggtgccg tgtcacgccc
+      121 ggggcgggga cacggcggga ccaggggtgg aagctccacc tgtcggcgac ggccgcgtcc
+      181 gcgccggccg tcctcgagaa ggccctgggg gtgttgctgc gggaggagtc gccgttcaag
+      241 ttcgcccggt cgctggatca ggtgagcgcg ctcaactccc gcgcgacgcc cctgggaagc
+      301 tcgggcaagt tcatcaccgt ctacccgcgc tccgacgccg gggcggcccg gctcgcccac
+      361 gagctgcacg gggccacggc gggtcttgcc ggaccgcgga tcctgtccga ccagccgtac
+      421 gccgtgaact cgctggtgca ctaccggtac ggctcgttcg tcggccggcg gcggctctcg
+      481 gacgacggcc tgctggtgtg gttcatcgag gaccccgacg gcaaccccgt ggaggaccag
+      541 cgcaccggcc ggtacgcccc gcccccttgg gcggtgtgcc cgttccccgc cacggttccc
+      601 gtggtgcccc gtgcggcgga aggggggcaa ggggcggacg gttcgcgaga ggcgcgaggg
+      661 gcaggtgctc cggtactgct cggtggtcgt ttcgcggtac gggaggcgat ccggcacacc
+      721 aacaagggcg gcgtctaccg gggcagcgac gtccgtacgg gcgccctcgt cgtgatcaag
+      781 gaggcccggc cgcacgtgga ggccgacgcc tccggccacg acgtgcgtga ctggctgcgc
+      841 accgaggccc ggacgctgga gcggctcagg ggcacgggac tggctccgga accgctggcg
+      901 ctgttcgagc acggcgggca cctcttcctg gcccagcagg aagtgccggg cgtcgccctg
+      961 cgcacctggg tcgccgagca cttccgcgac gccggggcgg agcgctaccg cgtcgacgcg
+     1021 cgggcgcagg tcgggcgcct ggtggagctg gtcgcggcgg cgcacgccca cggctgcgtc
+     1081 ctgcgggact tcacacccgg caacgtcatg gtccgtccgg acggcgagct gcgcctcatc
+     1141 gacctcgaac tcgccgtcct ggaaggcgac gccgcccggc cgacccgcgt gggaaccccc
+     1201 gggttcagcg cccccgagcg cctgaccggc gcgcccgtca gcccgacggg cgactactac
+     1261 agcctcggtg ccaccgcgtg cttcgtcctg gccgggaagg taccgaacct gctgcccgag
+     1321 gagcccgcca ccagggcccc ggagcagcgg ctcgccgcat ggctcagcgc ctgcgcgggg
+     1381 ccgcttcggc tgccggacgg cctcgcggag atggtcctcg ggctgatgaa ggacgccccc
+     1441 gccgagcggt gggaccccgc ccgggcgcgc gaggccctgc gaagggcgga ccgcgacgac
+     1501 ccggtcaccg ggaagccgga ggactcgaag ggctcgaagg gctcgcaggc cgggaacgtc
+     1561 ggcgacgcgg tcaccgtgaa cgtcggcggc acggtggcca ggcccctggc ccacccgaca
+     1621 cccgggaccg cgagcgccgc cggcgccgac gacatcgccg tcggcgtgga cgaggccgtc
+     1681 gccgggatcg tggaccatct cctcgacgcg atgactccgg cggacgagcg gcggctgtgg
+     1741 cccgtgtcca ccatggccgg ggagaccgac tcctgcacgg tgcagcaggg cgctgccggt
+     1801 gtcctgggcg tcctcacgcg gtactgggaa ctcaccggtg acgaccggct gcccgagctg
+     1861 atctccaccg ccggccactg gatcgcgcac cgcaccgatc tcagttccac ccgccccggc
+     1921 ctgcacttcg gcggacgcgg aacggcctgg gcgctgtacg acgccgggcg cgccgtggac
+     1981 gacgaccggc tcatggcgca cgcgacggcc ctggccctgg ccccgcagca gtcgacgccc
+     2041 caccacgaca tcacccacgg caccgcgggg agcggggtcg ccgccgtcca cttctggcac
+     2101 cgcacgggtg atccgcgctt cgccgagctg gtcgtcgacg cggccgaccg gctgaccgcc
+     2161 gcgggccggc gcgaccgctc cggggtgggc tggccggtgc ccgccgaagc cgcctccccg
+     2221 gagggcggca cgggctatct cggcttcgcc cacggaacgg ccggcatcgg ctgcttcctc
+     2281 ctcgccgccg ctgccgtgtc cgggcgcccg gagcacctgg acctcgcggt ggaggcgggc
+     2341 gagcacctgc gggaccaggc cgtgctcacc ggcgaggccg cccattggcc cgcccggtcg
+     2401 gcggacccgc ccacggccgc gtactggtgt cacggggcgg cgggcatcgg gacgttcctc
+     2461 gtccggctgt ggcaggcgac cggggacgac aggttcggcg agctcgcccg ccgcgccacg
+     2521 cacgccgtca ccgagcgcgc ctcccgcgcg gccctggccc agtgccacgg tctggcgggc
+     2581 aacggtgact tcctcctcga catggccgac gccacgggcg acccggtcca ccggaccgcg
+     2641 gccgaggacc tggcccggct gctcctcggc gagcgggccc accgccgagc ccaggtggtc
+     2701 ttccccaacg agtacgggga cgtctcgacc agctggagcg acggatccgc cggaatcctg
+     2761 gccttcctcc tgcggatccg gcacgcagac ccccggcact ggatggtcca gcggccggtc
+     2821 cgagcggcag caggactgtc gccggctcac tgaacgaagg agagaaccat ggagaaccac
+     2881 gacatcgaac tgctcgccca cctccacgcc ctcccggaga ccgaccccgt cggcgtcgac
+     2941 ggggcgccgt tcgcggcgac gtgtgagtgc gtcggcctgc tgacgctcct caacacggtc
+     3001 tgtatcggca tcagctgcgc gtag
+//
