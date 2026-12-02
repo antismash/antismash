@@ -5,6 +5,7 @@
 # pylint: disable=use-implicit-booleaness-not-comparison,protected-access,missing-docstring,too-many-public-methods
 
 import os
+from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
@@ -34,3 +35,44 @@ class TestChangedDir(unittest.TestCase):
             assert "die mid-context" in str(err)
         finally:
             assert os.getcwd() == self.original_dir
+
+
+class TestFindVersioned(unittest.TestCase):
+    def test_missing_base(self):
+        with TemporaryDirectory() as temp:
+            with self.assertRaises(FileNotFoundError):
+                path.find_versioned_database(os.path.join(temp, "missing"))
+
+    def test_missing_sub_dir(self):
+        with TemporaryDirectory() as temp:
+            with self.assertRaises(FileNotFoundError):
+                path.find_versioned_database(temp, "missing", "sub", "dirs")
+
+    def test_missing_any_version(self):
+        with TemporaryDirectory() as temp:
+            with self.assertRaises(FileNotFoundError):
+                path.find_versioned_database(temp, version="latest")
+
+    def test_not_a_dir(self):
+        base, name = os.path.split(__file__)
+        with self.assertRaises(FileNotFoundError):
+            path.find_versioned_database(base, version=name)
+
+    def test_versioning(self):
+        with TemporaryDirectory() as temp:
+            base = Path(temp)
+            earlier = base / "sub" / "1.0"
+            later = base / "sub" / "1.5"
+            bad = base / "sub" / "2bad"
+
+            for version in [earlier, later, bad]:
+                os.makedirs(version)
+                with open(version / "some_db", "w", encoding="utf-8"):
+                    pass
+
+            with self.assertRaisesRegex(ValueError, "version naming"):
+                path.find_versioned_database(temp, "sub", version="latest")
+            assert path.find_versioned_database(temp, "sub", version="latest",
+                                                ignore_invalid=True) == str(later)
+            assert path.find_versioned_database(temp, "sub", version="1.0") == str(earlier)
+            assert path.find_versioned_database(temp, "sub", version="2bad") == str(bad)
