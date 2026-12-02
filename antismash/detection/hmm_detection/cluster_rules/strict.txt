@@ -292,7 +292,7 @@ RULE lanthipeptide-class-v
     CATEGORY RiPP
     DESCRIPTION Glycosylated lanthipeptide/linaridin hybrids
     EXAMPLE NCBI MT210103.1 0-29760 cacaoidin
-    RELATED Flavoprotein, Glycos_transf_1, Glycos_transf_2
+    RELATED Flavoprotein, Glycos_transf_1, Glycos_transf_2, LxmA-like_leader
     CUTOFF 20
     NEIGHBOURHOOD 20
     CONDITIONS APH and HopA1
