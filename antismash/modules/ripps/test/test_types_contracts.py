@@ -31,14 +31,8 @@ NO_PREDICTION_YET = frozenset({
     "fungal-RiPP",
     "glycocin",
     "guanidinotides",
-    "lanthipeptide-class-i",
-    "lanthipeptide-class-ii",
-    "lanthipeptide-class-iii",
-    "lanthipeptide-class-iv",
-    "lanthipeptide-class-v",
     "lassopeptide",
     "linaridin",
-    "lipolanthine",
     "methanobactin",
     "microviridin",
     "proteusin",
@@ -67,7 +61,6 @@ def get_predicted_products() -> frozenset[str]:
     return frozenset(product for ripp_type in ALL_RIPPS.values() for product in ripp_type.products)
 
 
-@pytest.mark.xfail(strict=True, reason="test is expected to fail until some RiPP types are implemented.")
 def test_ripps_exist():
     assert ALL_RIPPS
 
