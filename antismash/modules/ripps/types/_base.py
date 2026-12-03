@@ -75,11 +75,14 @@ class CandidateConstraints:
         anchor_domains: Profile names of the core enzyme domains that a candidate
                         must be in proximity to in order to be considered a candidate.
         max_distance_to_anchor: The maximum distance a candidate can be from an anchor domain.
+        unanchored_candidate_domains: Domains that allow a CDS to be a candidate
+                                      when the protocluster has no anchor.
     """
     min_length: int
     max_length: int
     anchor_domains: frozenset[str] = frozenset()
     max_distance_to_anchor: int = 10_000
+    unanchored_candidate_domains: frozenset[str] = frozenset()
 
     def is_valid_candidate(
         self,
@@ -95,7 +98,9 @@ class CandidateConstraints:
             return CandidateValidation(valid=True)
 
         if not anchors:
-            return CandidateValidation(valid=False)
+            return CandidateValidation(
+                valid=bool(self.unanchored_candidate_domains.intersection(cds.sec_met.unique_domain_ids)),
+            )
 
         info = find_closest_anchor(cds, anchors, distance_callback)
         if info.distance > self.max_distance_to_anchor:
