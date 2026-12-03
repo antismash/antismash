@@ -582,6 +582,20 @@
             ]
         },
         {
+            "name": "linear_sesquiterpene",
+            "extended_name": null,
+            "single_compound": false,
+            "biosynthetic_class": "sesquiterpene",
+            "biosynthetic_subclass": "acyclic sesquiterpene",
+            "chain_length": 15,
+            "initial_cyclisations": [],
+            "functional_groups": [],
+            "smiles": "[CH2+]/C=C(\\C)CC/C=C(\\C)CCC=C(C)C",
+            "marts": [
+                "marts_M00006"
+            ]
+        },
+        {
             "name": "monoterpene_C1-C6",
             "extended_name": null,
             "single_compound": false,

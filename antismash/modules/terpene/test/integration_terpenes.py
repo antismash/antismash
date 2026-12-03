@@ -145,7 +145,7 @@ class TestTerpene(unittest.TestCase):
 
         domain2 = first_domains[1]
         assert domain2.domain_type == "PT_FPPS_like"
-        assert domain2.subtypes == tuple()
+        assert domain2.subtypes == ("PT_fung",)
         assert len(domain2.reactions) == 1
         assert domain2.reactions[0].substrates[0].name == "IPP"
 
