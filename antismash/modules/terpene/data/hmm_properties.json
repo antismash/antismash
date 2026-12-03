@@ -103,12 +103,33 @@
             "motifs": []
         },
         {
+            "name": "IDS_like_TS",
+            "description": "Isoprenyl diphosphate-like terpene synthase",
+            "type": "PT_FPPS_like",
+            "length": 324,
+            "cutoff": 550,
+            "subtypes": [],
+            "reactions": [
+                {
+                    "substrates": [
+                        "FPP"
+                    ],
+                    "products": [
+                        "linear_sesquiterpene"
+                    ]
+                }
+            ],
+            "motifs": []
+        },
+        {
             "name": "PT_GGPP",
             "description": "Prenyltransferase; Geranylgeranyl diphosphate synthase",
             "type": "PT_FPPS_like",
             "length": 290,
             "cutoff": 354,
-            "subtypes": [],
+            "subtypes": [
+                "IDS_like_TS"
+            ],
             "reactions": [
                 {
                     "substrates": [
@@ -123,6 +144,31 @@
             "motifs": []
         },
         {
+            "name": "PT_fung",
+            "description": "Prenyltransferase; Fungal head-to-tail",
+            "type": "PT_FPPS_like",
+            "length": 296,
+            "cutoff": 200,
+            "subtypes": [
+                "PT_GFPP",
+                "PT_GGPP"
+            ],
+            "reactions": [
+                {
+                    "substrates": [
+                        "IPP",
+                        "DMAPP"
+                    ],
+                    "products": [
+                        "GGPP",
+                        "GFPP",
+                        "HPP"
+                    ]
+                }
+            ],
+            "motifs": []
+        },
+        {
             "name": "PT_FPPS_like",
             "description": "Prenyltransferase; Farnesyl diphosphate synthase like",
             "type": "PT_FPPS_like",
@@ -131,9 +177,8 @@
             "subtypes": [
                 "PT_FPP_bact",
                 "PT_FPP_fung",
-                "PT_GFPP",
-                "PT_GGI",
-                "PT_GGPP"
+                "PT_fung",
+                "PT_GGI"
             ],
             "reactions": [
                 {
@@ -144,8 +189,7 @@
                     "products": [
                         "FPP",
                         "GGPP",
-                        "GFPP",
-                        "HPP"
+                        "GFPP"
                     ]
                 }
             ],
@@ -195,6 +239,25 @@
                     ],
                     "products": [
                         "hydroxysqualene"
+                    ]
+                }
+            ],
+            "motifs": []
+        },
+        {
+            "name": "PT_phytoene",
+            "description": "Prenyltransferase; Phytoene synthase",
+            "type": "PT_phytoene_like",
+            "length": 296,
+            "cutoff": 180,
+            "subtypes": [],
+            "reactions": [
+                {
+                    "substrates": [
+                        "GGPP"
+                    ],
+                    "products": [
+                        "phytoene"
                     ]
                 }
             ],
