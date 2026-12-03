@@ -165,7 +165,11 @@ def copy_template_dir(template: str, output_dir: str, pattern: Optional[str] = N
     # if the source tree has some directories without write permissions
     # then the output directories will also have no write permissions, which
     # will error out when any extra files are written
-    mode = stat.S_IRUSR | stat.S_IWUSR | stat.S_IXUSR
+    mode = (
+        stat.S_IRUSR | stat.S_IWUSR | stat.S_IXUSR |
+        stat.S_IRGRP | stat.S_IXGRP |
+        stat.S_IROTH | stat.S_IXOTH
+    )
     os.chmod(output_dir, mode)
     for root, dirs, _files in os.walk(output_dir):
         for subdir in dirs:
