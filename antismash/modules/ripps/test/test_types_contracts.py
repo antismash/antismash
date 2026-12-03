@@ -36,7 +36,6 @@ NO_PREDICTION_YET = frozenset({
     "proteusin",
     "ranthipeptide",
     "redox-cofactor",
-    "sactipeptide",
     "spliceotide",
     "thioamitides",
     "triceptide",
