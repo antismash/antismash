@@ -30,7 +30,6 @@ NO_PREDICTION_YET = frozenset({
     "fungal-RiPP",
     "glycocin",
     "guanidinotides",
-    "lassopeptide",
     "linaridin",
     "methanobactin",
     "microviridin",
