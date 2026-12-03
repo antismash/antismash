@@ -42,9 +42,16 @@ class Score:
         """ Total score. """
         return sum(itertools.chain(self.evidence.values(), self.context.values()))
 
+    @property
+    def has_evidence(self) -> bool:
+        """ Whether any requirement contributed positive evidence.
+            Penalties (negative score requirements) alone don't count as precursor evidence.
+        """
+        return any(score > 0 for score in self.evidence.values())
+
     def passes(self, threshold: float) -> bool:
-        """ Is there enough evidence to support this hit, as well as a high enough score """
-        return bool(self.evidence) and self.total >= threshold
+        """ Require positive precursor evidence and a total at or above the threshold. """
+        return self.has_evidence and self.total >= threshold
 
     @classmethod
     def from_json(cls, json: dict[str, Any]) -> Self:
