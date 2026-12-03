@@ -274,15 +274,15 @@ class TestValidateRequirements:
     def test_anchored_regex_with_width(self, pattern):
         assert make_regex(pattern=pattern).validate() == []
 
-    @pytest.mark.parametrize("score", [-1.0, 0.0])
-    def test_regex_score(self, score):
+    @pytest.mark.parametrize(("score", "valid"), [(-1., True), (0., False)])
+    def test_regex_score(self, score, valid):
         # scoring requirements must actually contribute to the score
-        assert make_type(requirements=(make_regex(score=score),)).validate()
+        assert (make_type(requirements=(make_regex(score=score),)).validate() == []) is valid
 
-    @pytest.mark.parametrize("score", [-1.0, 0.0])
-    def test_dynamic_score(self, score):
+    @pytest.mark.parametrize(("score", "valid"), [(-1., True), (0., False)])
+    def test_dynamic_score(self, score, valid):
         req = base.DynamicRequirement("fake-dynamic", lambda _: (0, 1), score=score)
-        assert make_type(requirements=(req,)).validate()
+        assert (make_type(requirements=(req,)).validate() == []) is valid
 
     def test_dynamic_valid(self):
         req = base.DynamicRequirement("fake-dynamic", lambda _: (0, 1), score=2.)
@@ -301,7 +301,7 @@ class TestValidateRequirements:
         req = base.ProfileRequirement("fake-profile", hmmer3_profile, threshold=10.)
         assert make_type(requirements=(req,)).validate()
 
-    @pytest.mark.parametrize(("score", "valid"), [(-1., False), (0., False), (1., True)])
+    @pytest.mark.parametrize(("score", "valid"), [(-1., True), (0., False), (1., True)])
     def test_profile_score(self, hmmer3_profile, score, valid):
         req = base.ProfileRequirement("fake-profile", hmmer3_profile, threshold=10., score=score)
         assert (make_type(requirements=(req,)).validate() == []) is valid

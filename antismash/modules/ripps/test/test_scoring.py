@@ -192,12 +192,50 @@ class TestCandidate:
         assert score.specific == pytest.approx(3.)
 
 
+class TestHasEvidence:
+    def test_no_evidence(self):
+        score = score_candidate(make_scoring(), [], context())
+        assert not score.has_evidence
+
+    def test_positive_evidence(self):
+        score = score_candidate(make_scoring(), [hit(REGEX)], context())
+        assert score.has_evidence
+
+    def test_penalty_only(self):
+        penalty = RegexRequirement("penalty", "CC", score=-2., generic=True)
+        score = score_candidate(make_scoring([REGEX, penalty]), [hit(penalty)], context())
+        assert score.evidence
+        assert not score.has_evidence
+
+    def test_context_is_not_evidence(self):
+        context_scoring = ContextScoring(near_score=50., adjacent_score=50.)
+        score = score_candidate(make_scoring(context_scoring=context_scoring), [], context(100))
+        assert score.context
+        assert not score.has_evidence
+
+
 class TestPasses:
     def test_context_alone_fails(self):
         context_scoring = ContextScoring(near_score=50., adjacent_score=50.)
         scoring = make_scoring([REGEX], threshold=1., context_scoring=context_scoring)
         score = score_candidate(scoring, [], context(100))
         assert score.total >= scoring.threshold
+        assert not score.passes(scoring.threshold)
+
+    def test_penalty_is_not_positive_evidence(self):
+        penalty = RegexRequirement("penalty", "CC", score=-2., generic=True)
+        context_scoring = ContextScoring(near_score=50., adjacent_score=50.)
+        scoring = make_scoring([REGEX, penalty], threshold=1., context_scoring=context_scoring)
+        score = score_candidate(scoring, [hit(penalty)], context(100))
+        assert score.total >= scoring.threshold
+        assert not score.passes(scoring.threshold)
+
+    def test_repeated_penalty_applies_once(self):
+        penalty = RegexRequirement("penalty", "CC", score=-2., generic=True)
+        scoring = make_scoring([REGEX, penalty], threshold=2.)
+        score = score_candidate(scoring, [hit(REGEX), hit(penalty), hit(penalty, start=4, end=6)],
+                                context())
+        assert score.total == pytest.approx(1.)
         assert not score.passes(scoring.threshold)
 
     @pytest.mark.parametrize("threshold, passes", [(2.9, True), (3., True), (3.1, False)])
