@@ -21,7 +21,6 @@ NO_PREDICTION_YET = frozenset({
     "RaS-RiPP",
     "archaeal-RiPP",
     "atropopeptide",
-    "azole-containing-RiPP",
     "bottromycin",
     "crocagin",
     "cyanobactin",
