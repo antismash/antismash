@@ -223,6 +223,22 @@ class TestPasses:
         assert score.total >= ripp_type.threshold
         assert not score.passes(ripp_type.threshold)
 
+    def test_penalty_is_not_positive_evidence(self):
+        penalty = RegexRequirement("penalty", "CC", score=-2., generic=True)
+        scoring = ContextScoring(near_score=50., adjacent_score=50.)
+        ripp_type = make_type([REGEX, penalty], threshold=1., scoring=scoring)
+        score = score_candidate(ripp_type, [hit(penalty)], context(100))
+        assert score.total >= ripp_type.threshold
+        assert not score.passes(ripp_type.threshold)
+
+    def test_penalty_applies_once_to_positive_evidence(self):
+        penalty = RegexRequirement("penalty", "CC", score=-2., generic=True)
+        ripp_type = make_type([REGEX, penalty], threshold=2.)
+        score = score_candidate(ripp_type, [hit(REGEX), hit(penalty), hit(penalty, start=4, end=6)],
+                                context())
+        assert score.total == pytest.approx(1.)
+        assert not score.passes(ripp_type.threshold)
+
     @pytest.mark.parametrize("threshold, passes", [(2.9, True), (3., True), (3.1, False)])
     def test_threshold_inclusive(self, threshold, passes):
         ripp_type = make_type([REGEX], threshold=threshold)

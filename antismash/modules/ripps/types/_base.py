@@ -261,8 +261,8 @@ class RegexRequirement(Requirement):
     def validate_scoring(self) -> list[str]:
         """ Validates the scoring parameters and returns a list of errors. *"""
         errors = []
-        if self.score <= 0:
-            errors.append(f"score must be > 0, got {self.score}")
+        if self.score == 0:
+            errors.append("score must be nonzero")
 
         return errors
 
@@ -284,8 +284,8 @@ class DynamicRequirement(Requirement):
     def validate_scoring(self) -> list[str]:
         """ Validates the scoring parameters and returns a list of errors. """
         errors = []
-        if self.score <= 0:
-            errors.append(f"score must be > 0, got {self.score}")
+        if self.score == 0:
+            errors.append("score must be nonzero")
 
         return errors
 
