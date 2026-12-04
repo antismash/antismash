@@ -1,0 +1,171 @@
+LOCUS       NZ_KB889561             1363 bp    DNA     linear   CON 04-MAY-2026
+DEFINITION  Embleya scabrispora DSM 41855 A3ICDRAFT_scaffold_0.1, whole genome
+            shotgun sequence.
+ACCESSION   NZ_KB889561 REGION: 321250..322612
+VERSION     NZ_KB889561.1
+DBLINK      BioProject: PRJNA224116
+            BioSample: SAMN02256465
+            Assembly: GCF_000372745.1
+KEYWORDS    WGS; GSC:MIGS:2.1; IMPROVED_HIGH_QUALITY_DRAFT; RefSeq.
+SOURCE      Embleya scabrispora DSM 41855
+  ORGANISM  Embleya scabrispora DSM 41855
+            Bacteria; Bacillati; Actinomycetota; Actinomycetes;
+            Kitasatosporales; Streptomycetaceae; Embleya.
+REFERENCE   1  (bases 1 to 1363)
+  AUTHORS   Kyrpides,N., Huntemann,M., Han,J., Chen,A., Mavromatis,K.,
+            Markowitz,V., Palaniappan,K., Ivanova,N., Schaumberg,A., Pati,A.,
+            Liolios,K., Nordberg,H.P., Cantor,M.N., Hua,S.X. and Woyke,T.
+  TITLE     Direct Submission
+  JOURNAL   Submitted (16-APR-2013) DOE Joint Genome Institute, 2800 Mitchell
+            Drive, Walnut Creek, CA 94598-1698, USA
+COMMENT     REFSEQ INFORMATION: The reference sequence is identical to
+            KB889561.1.
+            URL -- http://www.jgi.doe.gov
+            JGI Project ID: 405916
+            Source DNA and organism available from Hans-Peter Klenk at the
+            German Collection of Microorganisms and Cell Cultures (DSMZ)
+            (hans-peter.klenk@dsmz.de)
+            Contacts: Nikos  Kyrpides (nckyrpides@lbl.gov)
+                      Tanja Woyke (microbe@cuba.jgi-psf.org)
+            Whole genome sequencing and draft assembly at JGI-PGF
+            Annotation by JGI-PGF and JGI-ORNL
+            The JGI and collaborators endorse the principles for the
+            distribution and use of large scale sequencing data adopted by the
+            larger genome sequencing community and urge users of this data to
+            follow them. It is our intention to publish the work of this
+            project in a timely fashion and we welcome collaborative
+            interaction on the project and analysis.
+            (http://www.genome.gov/page.cfm?pageID=10506376)
+            Full annotations are available from IMG.
+            The annotation was added by the NCBI Prokaryotic Genome Annotation
+            Pipeline (PGAP). Information about PGAP can be found here:
+            https://www.ncbi.nlm.nih.gov/genome/annotation_prok/
+            
+            ##MIGS-Data-START##
+            investigation_type       :: bacteria_archaea
+            project_name             :: Streptomyces scabrisporus DSM 41855
+            collection_date          :: Missing
+            lat_lon                  :: 35.97 140.13
+            depth                    :: Missing
+            alt_elev                 :: Missing
+            country                  :: Japan
+            num_replicons            :: Missing
+            ref_biomaterial          :: DSM 41855
+            biotic_relationship      :: Missing
+            rel_to_oxygen            :: Aerobe
+            isol_growth_condt        :: 15023978
+            assembly                 :: Velvet v. 1.1.04; ALLPATHS v. R37654
+            finishing_strategy       :: Missing
+            environment              :: Soil
+            trophic_level            :: Missing
+            sequencing_meth          :: WGS
+            GOLD Stamp ID            :: Gi11970
+            Current Finishing Status :: Level 2: High-Quality Draft
+            Type Strain              :: Yes
+            Funding Program          :: DOE-CSP 2012
+            Isolation Site           :: Soil
+            Sporulation              :: Sporulating
+            Temperature Range        :: Mesophile
+            Gram Staining            :: Gram+
+            ##MIGS-Data-END##
+            
+            ##Genome-Assembly-Data-START##
+            Finishing Goal           :: Improved High-Quality Draft
+            Current Finishing Status :: Improved High-Quality Draft
+            Assembly Method          :: Velvet v. 1.1.04; ALLPATHS v. R37654
+            Genome Coverage          :: Unknown
+            Sequencing Technology    :: Illumina
+            ##Genome-Assembly-Data-END##
+            
+            ##Genome-Annotation-Data-START##
+            Annotation Provider               :: NCBI RefSeq
+            Annotation Name                   :: GCF_000372745.1-RS_2026_05_02
+            Annotation Date                   :: 05/02/2026 12:03:39
+            Annotation Pipeline               :: NCBI Prokaryotic Genome
+                                                 Annotation Pipeline (PGAP)
+            Annotation Method                 :: Best-placed reference protein
+                                                 set; GeneMarkS-2+
+            Annotation Software revision      :: 6.11
+            Features Annotated                :: Gene; CDS; rRNA; tRNA; ncRNA
+            Genes (total)                     :: 10,026
+            CDSs (total)                      :: 9,955
+            Genes (coding)                    :: 9,629
+            CDSs (with protein)               :: 9,629
+            Genes (RNA)                       :: 71
+            rRNAs                             :: 3, 1, 1 (5S, 16S, 23S)
+            complete rRNAs                    :: 3, 1 (5S, 16S)
+            partial rRNAs                     :: 1 (23S)
+            tRNAs                             :: 63
+            ncRNAs                            :: 3
+            Pseudo Genes (total)              :: 327
+            CDSs (without protein)            :: 326
+            Pseudo Genes (ambiguous residues) :: 0 of 327
+            Pseudo Genes (frameshifted)       :: 88 of 327
+            Pseudo Genes (incomplete)         :: 303 of 327
+            Pseudo Genes (internal stop)      :: 8 of 327
+            Pseudo Genes (multiple problems)  :: 70 of 327
+            CRISPR Arrays                     :: 6
+            ##Genome-Annotation-Data-END##
+FEATURES             Location/Qualifiers
+     source          1..1363
+                     /organism="Embleya scabrispora DSM 41855"
+                     /mol_type="genomic DNA"
+                     /submitter_seqid="A3ICDRAFT_scaffold_0.1"
+                     /strain="DSM 41855"
+                     /isolation_source="soil"
+                     /culture_collection="DSM:41855"
+                     /type_material="type strain of Streptomyces scabrisporus"
+                     /db_xref="taxon:1123320"
+                     /geo_loc_name="Japan"
+                     /lat_lon="35.97 N 140.13 E"
+     gene            complement(<1..1085)
+                     /locus_tag="A3IC_RS51895"
+     CDS             complement(<1..1085)
+                     /locus_tag="A3IC_RS51895"
+                     /inference="COORDINATES: similar to AA
+                     sequence:RefSeq:WP_014145092.1"
+                     /GO_function="GO:0020037 - heme binding [Evidence IEA];
+                     GO:0005506 - iron ion binding [Evidence IEA]; GO:0004497 -
+                     monooxygenase activity [Evidence IEA]; GO:0016705 -
+                     oxidoreductase activity, acting on paired donors, with
+                     incorporation or reduction of molecular oxygen [Evidence
+                     IEA]"
+                     /note="Derived by automated computational analysis using
+                     gene prediction method: Protein Homology."
+                     /codon_start=1
+                     /transl_table=11
+                     /product="cytochrome P450"
+                     /protein_id="WP_052173158.1"
+                     /translation="MSRSDTVGRARATVFAPKIEELLREQRGVKFFRVDADTVGVADP
+                     DLIEKLLGSRSAHEFERPTFKPLYGRSIARAEAADVLQALSRDVRAALQGPVPDSVDL
+                     SGDWPHVGHGYLRDLLFRPDPLRLRVLTDRRLEAMPVLARVAVRTSAALPGTPDPEAP
+                     MSRLAALTATAASDPDDRHHALGLYRRVAAPVCLGVSALVTNALWLGSPFDADVSNRH
+                     IVLESLRLLPPSWNILRVASPEFPALDPRIGPDDDVLLLPLLSHRDPELWVDPDDFRP
+                     QRWTDLDADNHAGYFPFGHASDRCRGRHLIMPLAEHLLDRIRFQGLTVSPRQTTAKVP
+                     LAGLLGVTRVRMTRTGPPRGEFLASGR"
+ORIGIN      
+        1 cacctccccg aggcgaggaa ctcaccccgt ggcggaccgg ttcgagtcat ccgtacgcgt
+       61 gtgacgccga gcagaccggc gaggggcacc ttggcggtgg tctggcgtgg gctcaccgtg
+      121 aggccctgga aacggatgcg atcgaggagg tgttcggcca gcggcatgat caggtgtcgg
+      181 ccgcggcagc ggtcggaggc gtggccgaac gggaagtatc ccgcgtggtt gtcggcgtcc
+      241 aggtcggtcc agcgttgcgg acggaagtcg tccgggtcga cccacagttc ggggtcgcgg
+      301 tggctgagca gcggcaacag cagcacgtcg tcgtccggac cgatccgggg gtccagggcc
+      361 gggaactcgg gagaggccac gcgcaggatg ttccacgacg ggggcagcag gcgcagcgac
+      421 tccagcacga tgtgccggtt cgacacgtcg gcgtcgaagg gcgagccgag ccagagcgcg
+      481 ttggtcacca gcgccgacac acccaggcac accggggccg cgacccgtcg gtacaggccc
+      541 agcgcatgat gccggtcgtc cgggtccgag gctgccgtgg cggtcagcgc cgcgagccgc
+      601 gacatgggcg cttccgggtc gggcgtgccg ggcagcgcgg cactcgttcg gaccgcgacc
+      661 cgagccagta cgggcatcgc ctcgagtcga cgatcggtga gcacgcgcaa ccgcaaagga
+      721 tcgggacgaa aaagcagatc acgaagatag ccatggccca cgtgcggcca gtctccggaa
+      781 agatccacgg aatcgggaac cggcccctgc aaagcagccc ggacatcccg cgagagcgcc
+      841 tgcagcacgt cggccgcctc cgcacgggca atggatcttc cgtacagcgg cttgaaagtc
+      901 ggccgctcga attcatgggc ggacctgctc ccgagaagtt tctcgatcag gtccggatcg
+      961 gcgactccga cggtgtcggc gtccacccga aagaacttca ccccgcgctg ttcccgaaga
+     1021 agttcttcga tcttcggcgc aaaaaccgtg gcccgggcac gcccgaccgt atcggaacga
+     1081 ctcatcggtg ctctccacat ggcgcaggtc tcgcgcccgg tgccgccgac gtacggctgc
+     1141 accggacgcg agcccgggcg gcgaaccgat gcttcgccgg gccgaggtgg cgctaccgca
+     1201 ggagtatcca tcgtgcggcg gcggcaggca cggcccgcgt cggttcgatg atcaaccggt
+     1261 tctcaggatg tgcggatcag ctgtaccaga tgaaccaggt ggcggacttc agggacttct
+     1321 cggtcctgaa cctcttggag aaagagttga cgatcttgat cac
+//
+
