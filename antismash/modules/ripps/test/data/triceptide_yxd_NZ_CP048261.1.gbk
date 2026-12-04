@@ -1,0 +1,51 @@
+LOCUS       NZ_CP048261             1376 bp    DNA     linear   CON 19-APR-2026
+DEFINITION  Streptomyces rimosus subsp. rimosus ATCC 10970 chromosome, complete
+            genome.
+ACCESSION   NZ_CP048261
+VERSION     NZ_CP048261.1
+KEYWORDS    .
+SOURCE      Streptomyces rimosus subsp. rimosus ATCC 10970
+  ORGANISM  Streptomyces rimosus subsp. rimosus ATCC 10970
+            Bacteria; Bacillati; Actinomycetota; Actinomycetes;
+            Kitasatosporales; Streptomycetaceae; Streptomyces.
+COMMENT     Trimmed from NZ_CP048261.1 bases 9217808..9219183 by
+            antismash.trim_genbank
+FEATURES             Location/Qualifiers
+     source          1..1376
+                     /mol_type="genomic DNA"
+                     /organism="Streptomyces rimosus subsp. rimosus ATCC 10970"
+     CDS             complement(1..1188)
+                     /codon_start=1
+                     /locus_tag="SRIM_RS40210"
+                     /protein_id="WP_031008242.1"
+                     /transl_table=11
+     CDS             complement(1185..1376)
+                     /codon_start=1
+                     /locus_tag="SRIM_RS40215"
+                     /protein_id="WP_003980327.1"
+                     /transl_table=11
+ORIGIN
+        1 ctattccgaa tgggcacgct cctcgcgcac ggcgtgctga agccgatcgc cgatatggcg
+       61 aatcaggtat tccagatccg cgcagtacac cgaaggatga tcgaagcccg ccccgtgcac
+      121 ataacggtcg gtgtatctcc cgccgccaca gacaccgacc acgggacagc tccgacagct
+      181 gtcgcacagc gtggccagtc cccgcatttg ggcggccacg gtatgcgggt ggtgcagggc
+      241 gtcctcgaag tcgttccgga aaatgtccat ttccaggtcg ggcgcgcccg cgtacgcggt
+      301 cttgagggaa tcgatgcgtt gaatggaacc atcggtgtcg atcaccacaa cggccagcgg
+      361 ggacagcccc accgtctcgg tcctgctcgc cgcgccgagt agcagcgcca cgatctctcc
+      421 gaacaggcgc acctgtacgg gcggatggcc ggacggtgtg tcccaccaca ggtcgaagac
+      481 gtgagccagc cagtgaccgt acgggacggg gcgcgccgcc cggcacgcgg gcccggcgaa
+      541 cgggccgatc ccgggcggcg gttcggtcca atttccgtac ggcagcagga aatccaggct
+      601 gggcgggccg agcgcgacca aggaccggta gatctccccg gggccggtgt ccacgtcgat
+      661 ggtgcacagg atgcccccgt acgaggcggg ggcatcggcc agcagcccgg ccgcgcgccg
+      721 taccgaaggc cacgaggagc gtccggcgcg gtcgatgcgc cggcggttga ggtgggcgct
+      781 gccgccgtcg agactcaggc cgacggtgat gccggccgcg ctgagccgct tcaggatgtc
+      841 cgcggtgagc agcgtgccgt tggtctgcac cgagacggct gcggagcagt ggtgcggcag
+      901 ggcgtcgcgg acggtctgcg cgtaggcgat gagtgcggcg gggccggcga gcaggggctc
+      961 cccgccgtgc aggtcgatac gtatcgaacg gagcccgtgg gcggcgacat gctcggcgat
+     1021 ccgctccgcg gtacggcgca tggtgcgctc ggccacgcgg acgggacgct cgcgccagct
+     1081 ctggtcgggg ccctcgtaga cgtaacagta ggtacaagcg aggttgcacc tgctgtgcac
+     1141 cttgagcacg aactgccgaa agggaacggg ccgcaccgcc tcactcatgc aacaggaggc
+     1201 gcgtcatcgt agaacgcgac cgcgccgccc gaatcctcca gacgctcgca cacgccggga
+     1261 agcagcgtgc tcagcaccgg atgctccgta caagacgcca gctccccgag cggcagagca
+     1321 ctgaaatcgg gaagctgcgc ctcactcggc tgtccgggca ggtacgtgtg ggtcat
+//
