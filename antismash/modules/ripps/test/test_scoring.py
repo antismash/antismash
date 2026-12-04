@@ -1,0 +1,256 @@
+# License: GNU Affero General Public License v3 or later
+# A copy of GNU AGPL v3 should have been included in this software package in LICENSE.txt.
+
+# for test files, silence irrelevant and noisy pylint warnings
+# pylint: disable=use-implicit-booleaness-not-comparison,protected-access,missing-docstring
+
+from pathlib import Path
+
+import pytest
+
+from antismash.modules.ripps.evidence import Hit
+from antismash.modules.ripps.scoring import (
+    ContextScoreComponent,
+    score_candidate,
+    score_context,
+    score_evidence,
+)
+from antismash.modules.ripps.types import GenomicContext
+from antismash.modules.ripps.types._base import (
+    CandidateConstraints,
+    CleavageAnchor,
+    CleavageRule,
+    ContextScoring,
+    DynamicRequirement,
+    LeaderTail,
+    ProfileRequirement,
+    RegexRequirement,
+    RiPPType,
+)
+
+# hits are built by hand, so profiles, patterns and callbacks are never run
+PROFILE = ProfileRequirement("profile", Path("unused.hmm"), threshold=10., weight=2.5)
+REGEX = RegexRequirement("regex", "AAA", score=3.)
+DYNAMIC = DynamicRequirement("dynamic", lambda _: (0, 3), score=4.)
+GENERIC = RegexRequirement("generic", "GGG", score=5., generic=True)
+LEADER_RE = RegexRequirement("leader-re", "LEAD")
+UNRELATED = RegexRequirement("unrelated", "NOPE", score=100.)
+
+NEAR = ContextScoreComponent.NEAR
+ADJACENT = ContextScoreComponent.ADJACENT
+FAR = ContextScoreComponent.FAR
+SAME_STRAND = ContextScoreComponent.SAME_STRAND
+ALT_START = ContextScoreComponent.ALTERNATIVE_START
+
+# distinct scores, so each component is identifiable by its value as well
+CONTEXT_SCORING = ContextScoring(
+    far_distance=1000, near_distance=500, adjacent_distance=150,
+    far_score=-2., near_score=1., adjacent_score=0.5,
+    same_strand_score=0.25, alternative_start_score=0.125,
+)
+
+
+def hit(requirement, score: float | None = None, start: int = 0, end: int = 3) -> Hit:
+    if score is None:
+        score = requirement.score
+    return Hit(requirement, start, end, score)
+
+
+def context(distance: int | None = 600, same_strand: bool | None = None,
+            start_codon: str = "ATG") -> GenomicContext:
+    if distance is not None and same_strand is None:
+        same_strand = False
+    return GenomicContext(domains=(), start_codon=start_codon,
+                          anchor_distance=distance, same_strand_as_anchor=same_strand)
+
+
+def make_type(requirements=(REGEX,), threshold: float = 5., scoring: ContextScoring | None = None,
+              **kwargs) -> RiPPType:
+    return RiPPType(
+        name="test-type",
+        description="a test type",
+        constraints=CandidateConstraints(min_length=5, max_length=50,
+                                         anchor_domains=frozenset({"Anchor_domain"})),
+        requirements=tuple(requirements),
+        threshold=threshold,
+        products=frozenset({"test"}),
+        context=scoring,
+        **kwargs,
+    )
+
+
+class TestEvidence:
+    def test_best_hit_per_requirement(self):
+        hits = [hit(PROFILE, 10.), hit(PROFILE, 30.), hit(PROFILE, 20.)]
+        assert score_evidence([PROFILE], hits) == {"profile": pytest.approx(30. * 2.5)}
+
+    def test_best_hit_is_chosen_after_weighting(self):
+        # a heavily weighted profile wins against a higher raw score
+        heavy = ProfileRequirement("heavy", Path("unused.hmm"), threshold=10., weight=10.)
+        hits = [hit(PROFILE, 30.), hit(heavy, 20.)]
+        assert score_evidence([PROFILE, heavy], hits) == {
+            "profile": pytest.approx(75.),
+            "heavy": pytest.approx(200.),
+        }
+
+    def test_profile_weight(self):
+        assert score_evidence([PROFILE], [hit(PROFILE, 12.)]) == {"profile": pytest.approx(30.)}
+
+    @pytest.mark.parametrize("requirement", [REGEX, DYNAMIC])
+    def test_fixed_score_requirements(self, requirement):
+        assert score_evidence([requirement], [hit(requirement)]) == {
+            requirement.id: pytest.approx(requirement.score),
+        }
+
+    def test_hits_of_other_requirements_ignored(self):
+        hits = [hit(REGEX), hit(UNRELATED), hit(LEADER_RE, 0.)]
+        assert score_evidence([REGEX], hits) == {"regex": pytest.approx(3.)}
+
+    def test_no_hits_no_component(self):
+        assert score_evidence([REGEX, DYNAMIC], [hit(DYNAMIC)]) == {"dynamic": pytest.approx(4.)}
+
+    def test_no_hits(self):
+        assert score_evidence([REGEX, DYNAMIC, PROFILE], []) == {}
+
+    def test_multiple_requirements(self):
+        hits = [hit(PROFILE, 10.), hit(REGEX), hit(DYNAMIC), hit(GENERIC)]
+        assert score_evidence([PROFILE, REGEX, DYNAMIC, GENERIC], hits) == {
+            "profile": pytest.approx(25.),
+            "regex": pytest.approx(3.),
+            "dynamic": pytest.approx(4.),
+            "generic": pytest.approx(5.),
+        }
+
+
+class TestContext:
+    def score(self, ctx: GenomicContext, scoring: ContextScoring = CONTEXT_SCORING):
+        return score_context(scoring, ctx)
+
+    @pytest.mark.parametrize("distance, expected", [
+        (0, {NEAR: 1., ADJACENT: 0.5}),
+        (149, {NEAR: 1., ADJACENT: 0.5}),
+        (150, {NEAR: 1.}),
+        (499, {NEAR: 1.}),
+        (500, {}),
+        (750, {}),
+        (1000, {}),
+        (1001, {FAR: -2.}),
+    ])
+    def test_distances(self, distance, expected):
+        assert self.score(context(distance)) == pytest.approx(expected)
+
+    def test_no_anchor_is_far(self):
+        assert self.score(context(None)) == pytest.approx({FAR: -2.})
+
+    def test_same_strand(self):
+        assert self.score(context(750, same_strand=True)) == pytest.approx({SAME_STRAND: 0.25})
+        assert self.score(context(750, same_strand=False)) == {}
+
+    @pytest.mark.parametrize("codon", ["GTG", "TTG", "gtg"])
+    def test_alternative_start(self, codon):
+        assert self.score(context(750, start_codon=codon)) == pytest.approx({ALT_START: 0.125})
+
+    def test_lowercase_atg_is_not_alternative(self):
+        assert self.score(context(750, start_codon="atg")) == {}
+
+    def test_components_combine(self):
+        ctx = context(100, same_strand=True, start_codon="TTG")
+        assert self.score(ctx) == pytest.approx({
+            NEAR: 1., ADJACENT: 0.5, SAME_STRAND: 0.25, ALT_START: 0.125,
+        })
+
+    def test_zero_scores_kept(self):
+        # met conditions are reported even when they don't change the score
+        scoring = ContextScoring(near_score=0., same_strand_score=0., alternative_start_score=0.)
+        ctx = context(400, same_strand=True, start_codon="GTG")
+        assert self.score(ctx, scoring) == {NEAR: 0., SAME_STRAND: 0., ALT_START: 0.}
+
+
+class TestCandidate:
+    def test_components(self):
+        ripp_type = make_type([PROFILE, REGEX], scoring=CONTEXT_SCORING)
+        score = score_candidate(ripp_type, [hit(PROFILE, 10.)], context(100))
+        assert score.evidence == {"profile": pytest.approx(25.)}
+        assert score.context == pytest.approx({NEAR: 1., ADJACENT: 0.5})
+
+    def test_total(self):
+        ripp_type = make_type([PROFILE, REGEX], scoring=CONTEXT_SCORING)
+        score = score_candidate(ripp_type, [hit(PROFILE, 10.), hit(REGEX)], context(2000))
+        assert score.total == pytest.approx(25. + 3. - 2.)
+
+    def test_no_context_scoring(self):
+        score = score_candidate(make_type([REGEX]), [hit(REGEX)], context(100, same_strand=True))
+        assert score.context == {}
+        assert score.total == pytest.approx(3.)
+
+    def test_positioning_only_hits_ignored(self):
+        core = LeaderTail(leader=(CleavageRule(LEADER_RE, CleavageAnchor.END),))
+        ripp_type = make_type([REGEX], core=core)
+        score = score_candidate(ripp_type, [hit(LEADER_RE, 0.)], context())
+        assert score.evidence == {}
+
+    def test_positioning_and_scoring_counts_once(self):
+        core = LeaderTail(leader=(CleavageRule(REGEX, CleavageAnchor.END),))
+        ripp_type = make_type([REGEX], core=core)
+        score = score_candidate(ripp_type, [hit(REGEX, start=0), hit(REGEX, start=5, end=8)],
+                                context())
+        assert score.evidence == {"regex": pytest.approx(3.)}
+        assert score.total == pytest.approx(3.)
+
+    def test_generic_not_specific(self):
+        ripp_type = make_type([REGEX, GENERIC])
+        score = score_candidate(ripp_type, [hit(REGEX), hit(GENERIC)], context())
+        assert score.total == pytest.approx(8.)
+        assert score.specific == pytest.approx(3.)
+
+    def test_only_generic_evidence(self):
+        ripp_type = make_type([REGEX, GENERIC])
+        score = score_candidate(ripp_type, [hit(GENERIC)], context())
+        assert score.evidence == {"generic": pytest.approx(5.)}
+        assert score.specific == 0.
+
+    def test_context_not_specific(self):
+        ripp_type = make_type([REGEX], scoring=CONTEXT_SCORING)
+        score = score_candidate(ripp_type, [hit(REGEX)], context(100))
+        assert score.specific == pytest.approx(3.)
+
+
+class TestPasses:
+    def test_context_alone_fails(self):
+        scoring = ContextScoring(near_score=50., adjacent_score=50.)
+        ripp_type = make_type([REGEX], threshold=1., scoring=scoring)
+        score = score_candidate(ripp_type, [], context(100))
+        assert score.total >= ripp_type.threshold
+        assert not score.passes(ripp_type.threshold)
+
+    def test_penalty_is_not_positive_evidence(self):
+        penalty = RegexRequirement("penalty", "CC", score=-2., generic=True)
+        scoring = ContextScoring(near_score=50., adjacent_score=50.)
+        ripp_type = make_type([REGEX, penalty], threshold=1., scoring=scoring)
+        score = score_candidate(ripp_type, [hit(penalty)], context(100))
+        assert score.total >= ripp_type.threshold
+        assert not score.passes(ripp_type.threshold)
+
+    def test_penalty_applies_once_to_positive_evidence(self):
+        penalty = RegexRequirement("penalty", "CC", score=-2., generic=True)
+        ripp_type = make_type([REGEX, penalty], threshold=2.)
+        score = score_candidate(ripp_type, [hit(REGEX), hit(penalty), hit(penalty, start=4, end=6)],
+                                context())
+        assert score.total == pytest.approx(1.)
+        assert not score.passes(ripp_type.threshold)
+
+    @pytest.mark.parametrize("threshold, passes", [(2.9, True), (3., True), (3.1, False)])
+    def test_threshold_inclusive(self, threshold, passes):
+        ripp_type = make_type([REGEX], threshold=threshold)
+        score = score_candidate(ripp_type, [hit(REGEX)], context())
+        assert score.passes(ripp_type.threshold) is passes
+
+    def test_generic_evidence_counts(self):
+        ripp_type = make_type([REGEX, GENERIC], threshold=5.)
+        score = score_candidate(ripp_type, [hit(GENERIC)], context())
+        assert score.passes(ripp_type.threshold)
+
+    def test_negative_context_can_fail(self):
+        ripp_type = make_type([REGEX], threshold=2., scoring=CONTEXT_SCORING)
+        score = score_candidate(ripp_type, [hit(REGEX)], context(2000))
+        assert not score.passes(ripp_type.threshold)

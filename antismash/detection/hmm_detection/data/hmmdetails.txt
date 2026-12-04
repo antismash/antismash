@@ -77,6 +77,7 @@ TIGR03793	NHLP leader peptide domain	51	TIGR03793.hmm
 TIGR03975	Bacteriocin maturation radical SAM protein 1	282	TIGR03975.hmm
 TIGR01193	ABC-type bacteriocin transporter	523	TIGR01193.hmm
 mvnA	Microviridin A	25	mvnA.hmm
+Thiopep_pre	Thiopeptide-type bacteriocin precursor	23	PF19409.hmm
 thiostrepton	Thiostrepton-like thiopeptides	20	thiostrepton.hmm
 atropopeptide_p450	atropopeptide-specific cytochrome p450	500	atropopeptide_p450.hmm
 BLS	Beta-lactam synthase	250	BLS.hmm
@@ -267,6 +268,7 @@ TIGR02278	PaaN-DH: phenylacetic acid degradation protein paaN	563	TIGR02278.hmm
 TfuA	TfuA-like protein	26	PF07812.hmm
 HopA1	HopA1 effector protein family	23	PF17914.hmm
 APH	Phosphotransferase enzyme family	23	PF01636.hmm
+LxmA-like_leader	LxmA-like, leader domain	27	PF28162.hmm
 PPDK_N	Pyruvate phosphate dikinase, AMP/ATP binding domain	20	PF01326.hmm
 TIGR02353	Non-alpha poly amino acid condensation domain	423	TIGR02353.hmm
 Aminotran_3	Aminotransferase class-III	31	PF00202.hmm

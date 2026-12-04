@@ -1,20 +1,21 @@
 {% macro link(hit) -%}
  {%- if db.url -%}
   <a href="{{ db.build_url_for_hit(hit) }}">{{ db.build_identifier_for_hit(hit) }}</a>
- {%- else -%} 
+ {%- else -%}
   {{ db.build_identifier_for_hit(hit) }}
  {%- endif -%}
 {%- endmacro -%}
 {% macro description(hit) -%}
  <span class="comparippson-description">{{ db.build_description_for_hit(hit) }}</span>
 {%- endmacro %}
-{% macro segment_line(segment, colour_subset) -%}
+{% macro segment_line(hit, segment, class_mapping) -%}
        <div class="comparippson-coordinate">{{ segment.start }}</div>
-       <div class="comparippson-sequence">{{ coloured_ripp_sequence(segment.sequence, colour_subset=colour_subset) }}</div>
-       <div class="comparippson-coordinate">{{ segment.end }}</div>
+       <div class="comparippson-sequence">{{ spanned_sequence(segment.sequence, class_mapping=class_mapping) }}</div>
+       {%- set note = hit.get_length_note(segment) %}
+       <div class="comparippson-coordinate">{{ segment.end }}{% if note %} {{ note }}{% endif %}</div>
 {%- endmacro -%}
 
-{%- macro create_hit_block(hit, tail, tail_list, colour_subset) -%}
+{%- macro create_hit_block(hit, tail, tail_list, class_mapping) -%}
     <div class="comparippson-container">
      <span class="comparippson-similarity">{{ "%.1f" % (hit.similarity*100) }}%</span>
      <div class="comparippson-link">{{ link(hit) }}
@@ -33,11 +34,11 @@
      </div>
      {{ description(hit) }}
      <div class="comparippson-alignment">
-       {{ segment_line(hit.query, colour_subset) }}
+       {{ segment_line(hit, hit.query, class_mapping) }}
        <div class="comparippson-coordinate"></div>
-       <div class="comparippson-midline">{{ hit.get_consensus_html(colour_subset=colour_subset) }}</div>
+       <div class="comparippson-midline">{{ hit.get_consensus_html(class_mapping=class_mapping) }}</div>
        <div class="comparippson-coordinate"></div>
-       {{ segment_line(hit.reference, colour_subset) }}
+       {{ segment_line(hit, hit.reference, class_mapping) }}
      </div>
    </div>
 {%- endmacro -%}
@@ -51,7 +52,7 @@
   {%- else -%}
   <div class="comparippson-block">
     {% for hit, tail, tail_list in groups[:display_limit] -%}
-     {{ create_hit_block(hit, tail, tail_list, colour_subset) }}
+     {{ create_hit_block(hit, tail, tail_list, class_mapping) }}
     {%- endfor %}
   </div>
   {%- if groups | length > display_limit -%}
@@ -62,7 +63,7 @@
     <div style="padding: 1em;"> Only the first {{ extras }} are displayed here.</div>
     {%- endif -%}
     {% for hit, tail, tail_list in groups[display_limit:display_limit + extra_limit] -%}
-     {{ create_hit_block(hit, tail, tail_list, colour_subset) }}
+     {{ create_hit_block(hit, tail, tail_list, class_mapping) }}
     {% endfor -%}
    {{ collapser_end() }}
   </div>

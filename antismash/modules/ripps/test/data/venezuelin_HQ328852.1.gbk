@@ -1,0 +1,187 @@
+LOCUS       HQ328852                5339 bp    DNA     linear   BCT 28-MAR-2011
+DEFINITION  Streptomyces venezuelae ATCC 10712 venezuelin gene cluster,
+            complete sequence.
+ACCESSION   HQ328852
+VERSION     HQ328852.1
+KEYWORDS    .
+SOURCE      Streptomyces venezuelae ATCC 10712
+  ORGANISM  Streptomyces venezuelae ATCC 10712
+            Bacteria; Bacillati; Actinomycetota; Actinomycetes;
+            Kitasatosporales; Streptomycetaceae; Streptomyces.
+REFERENCE   1  (bases 1 to 5339)
+  AUTHORS   Goto,Y., Li,B., Claesen,J., Shi,Y., Bibb,M.J. and van der Donk,W.A.
+  TITLE     Discovery of unique lanthionine synthetases reveals new mechanistic
+            and evolutionary insights
+  JOURNAL   PLoS Biol. 8 (3), E1000339 (2010)
+   PUBMED   20351769
+REFERENCE   2  (bases 1 to 5339)
+  AUTHORS   Goto,Y., Li,B., Claesen,J., Shi,Y., Bibb,M.J. and van der Donk,W.A.
+  TITLE     Direct Submission
+  JOURNAL   Submitted (29-SEP-2010) Molecular Microbiology, John Innes Centre,
+            Norwich Research Park, Norwich, Norfolk NR4 7UH, United Kingdom
+FEATURES             Location/Qualifiers
+     source          1..5339
+                     /organism="Streptomyces venezuelae ATCC 10712"
+                     /mol_type="genomic DNA"
+                     /strain="ATCC 10712"
+                     /culture_collection="ATCC:10712"
+                     /type_material="type strain of Streptomyces venezuelae"
+                     /db_xref="taxon:953739"
+     misc_feature    186..5330
+                     /note="venezuelin gene cluster"
+     gene            186..3038
+                     /gene="venL"
+     CDS             186..3038
+                     /gene="venL"
+                     /codon_start=1
+                     /transl_table=11
+                     /product="bifunctional lantibiotic synthetase"
+                     /protein_id="AEA03262.1"
+                     /translation="MTSRVTEVELEGLLREALHATGTGARWAVEADEMWCRVTPGAGT
+                     RRDQGWKLHLSATAASAPAVLEKALGVLLREESPFKFARSLDQVSALNSRATPLGSSG
+                     KFITVYPRSDAGAARLAHELHGATAGLAGPRILSDQPYAVNSLVHYRYGSFVGRRRLS
+                     DDGLLVWFIEDPDGNPVEDQRTGRYAPPPWAVCPFPATVPVVPRAAEGGQGADGSREA
+                     RGAGAPVLLGGRFAVREAIRHTNKGGVYRGSDVRTGALVVIKEARPHVEADASGHDVR
+                     DWLRTEARTLERLRGTGLAPEPLALFEHGGHLFLAQQEVPGVALRTWVAEHFRDAGAE
+                     RYRVDARAQVGRLVELVAAAHAHGCVLRDFTPGNVMVRPDGELRLIDLELAVLEGDAA
+                     RPTRVGTPGFSAPERLTGAPVSPTGDYYSLGATACFVLAGKVPNLLPEEPATRAPEQR
+                     LAAWLSACAGPLRLPDGLAEMVLGLMKDAPAERWDPARAREALRRADRDDPVTGKPED
+                     SKGSKGSQAGNVGDAVTVNVGGTVARPLAHPTPGTASAAGADDIAVGVDEAVAGIVDH
+                     LLDAMTPADERRLWPVSTMAGETDSCTVQQGAAGVLGVLTRYWELTGDDRLPELISTA
+                     GHWIAHRTDLSSTRPGLHFGGRGTAWALYDAGRAVDDDRLMAHATALALAPQQSTPHH
+                     DITHGTAGSGVAAVHFWHRTGDPRFAELVVDAADRLTAAGRRDRSGVGWPVPAEAASP
+                     EGGTGYLGFAHGTAGIGCFLLAAAAVSGRPEHLDLAVEAGEHLRDQAVLTGEAAHWPA
+                     RSADPPTAAYWCHGAAGIGTFLVRLWQATGDDRFGELARRATHAVTERASRAALAQCH
+                     GLAGNGDFLLDMADATGDPVHRTAAEDLARLLLGERAHRRAQVVFPNEYGDVSTSWSD
+                     GSAGILAFLLRIRHADPRHWMVQRPVRAAAGLSPAH"
+     gene            3054..3209
+                     /gene="venA"
+     CDS             3054..3209
+                     /gene="venA"
+                     /codon_start=1
+                     /transl_table=11
+                     /product="lantibiotic precursor"
+                     /protein_id="AEA03263.1"
+                     /translation="MENHDIELLAHLHALPETDPVGVDGAPFAATCECVGLLTLLNTV
+                     CIGISCA"
+     gene            3295..4422
+                     /gene="venT"
+     CDS             3295..4422
+                     /gene="venT"
+                     /codon_start=1
+                     /transl_table=11
+                     /product="ABC transporter ATP-binding subunit"
+                     /protein_id="AEA03264.1"
+                     /translation="MQPPAGDDDLAPVPLGAAADRTAVAPHVPEPGYAISTRGLVKSY
+                     PGPHGTSTLAVRGVDLDVRQGETFAFLGPNGAGKSTTIAVLCALARPTAGQATVAGAD
+                     VVGRPHEVRRRVGMLFQHSALDGDLTAEQNLFIHARLYGLSRRRARSRTAEVLGTAGL
+                     TDRRRSPVRTLSGGMRRRLEIARALLHSPRVLFLDEPTTGLDPHARAQVWDQLRALRD
+                     RDGSTLFVTTHYLDEAENCDRIAIIDRGRVVARGTPRALKAAIGDDRVVLRTGDDAVA
+                     GRIVCGLVPPDRAVTVDTGGVSLRLPEGSTWIPRLCAALQRHGVAVHAASAAPPTLDD
+                     VFFHHTGRSLDAPGTGRPPAGPTPPSVAAPSVSAPDAGGER"
+     gene            4419..5330
+                     /gene="venH"
+     CDS             4419..5330
+                     /gene="venH"
+                     /codon_start=1
+                     /transl_table=11
+                     /product="ABC transporter membrane permease subunit"
+                     /protein_id="AEA03265.1"
+                     /translation="MTDLTVKTPRTTGTAVSRVSGDGDGRGSDGGGRGRAARLRRELR
+                     AIHALVHRDLLRLAGQRTHTALMLLHPVLYLLVLGGGLAALIPRSSLGVGYQTYLFPG
+                     MLMMTVQTPAIMVGIRLITDRQSGYVRELLMAPVGRTTLLLGHCAGGTLTATAQGAVL
+                     LGLVGTVGLPYDPLLLVLLLGGMVLASFTITALALTLAVSLRRAETFHTLLGVVMMPL
+                     LFLSGGFFPLGALPGWAHAVAGANPLALAVDLLRRCIAYQVPGGQAETGVEWDGRQPP
+                     LPLEAGLLLSVGAVALFWAARRFNRPD"
+ORIGIN      
+        1 gctccggcgc gcggacctgc cggtttcggg ctccccgagc gcgtttccgc gctgggcgtg
+       61 cccgtcggcc gcggcttcgc gctgtgcgct cgccggttca agtgaatgcg ggcggtggtg
+      121 tgttggttcc gtgatgcggt cgggaacctt ccggtcagcg gacctcaccg tcgagaagga
+      181 cacgcatgac gagccgggtt acggaagtcg agctggaagg actgctccgc gaggcgctgc
+      241 acgccacggg tacgggcgcg cgctgggcgg tcgaagcgga cgagatgtgg tgccgtgtca
+      301 cgcccggggc ggggacacgg cgggaccagg ggtggaagct ccacctgtcg gcgacggccg
+      361 cgtccgcgcc ggccgtcctc gagaaggccc tgggggtgtt gctgcgggag gagtcgccgt
+      421 tcaagttcgc ccggtcgctg gatcaggtga gcgcgctcaa ctcccgcgcg acgcccctgg
+      481 gaagctcggg caagttcatc accgtctacc cgcgctccga cgccggggcg gcccggctcg
+      541 cccacgagct gcacggggcc acggcgggtc ttgccggacc gcggatcctg tccgaccagc
+      601 cgtacgccgt gaactcgctg gtgcactacc ggtacggctc gttcgtcggc cggcggcggc
+      661 tctcggacga cggcctgctg gtgtggttca tcgaggaccc cgacggcaac cccgtggagg
+      721 accagcgcac cggccggtac gccccgcccc cttgggcggt gtgcccgttc cccgccacgg
+      781 ttcccgtggt gccccgtgcg gcggaagggg ggcaaggggc ggacggttcg cgagaggcgc
+      841 gaggggcagg tgctccggta ctgctcggtg gtcgtttcgc ggtacgggag gcgatccggc
+      901 acaccaacaa gggcggcgtc taccggggca gcgacgtccg tacgggcgcc ctcgtcgtga
+      961 tcaaggaggc ccggccgcac gtggaggccg acgcctccgg ccacgacgtg cgtgactggc
+     1021 tgcgcaccga ggcccggacg ctggagcggc tcaggggcac gggactggct ccggaaccgc
+     1081 tggcgctgtt cgagcacggc gggcacctct tcctggccca gcaggaagtg ccgggcgtcg
+     1141 ccctgcgcac ctgggtcgcc gagcacttcc gcgacgccgg ggcggagcgc taccgcgtcg
+     1201 acgcgcgggc gcaggtcggg cgcctggtgg agctggtcgc ggcggcgcac gcccacggct
+     1261 gcgtcctgcg ggacttcaca cccggcaacg tcatggtccg tccggacggc gagctgcgcc
+     1321 tcatcgacct cgaactcgcc gtcctggaag gcgacgccgc ccggccgacc cgcgtgggaa
+     1381 cccccgggtt cagcgccccc gagcgcctga ccggcgcgcc cgtcagcccg acgggcgact
+     1441 actacagcct cggtgccacc gcgtgcttcg tcctggccgg gaaggtaccg aacctgctgc
+     1501 ccgaggagcc cgccaccagg gccccggagc agcggctcgc cgcatggctc agcgcctgcg
+     1561 cggggccgct tcggctgccg gacggcctcg cggagatggt cctcgggctg atgaaggacg
+     1621 cccccgccga gcggtgggac cccgcccggg cgcgcgaggc cctgcgaagg gcggaccgcg
+     1681 acgacccggt caccgggaag ccggaggact cgaagggctc gaagggctcg caggccggga
+     1741 acgtcggcga cgcggtcacc gtgaacgtcg gcggcacggt ggccaggccc ctggcccacc
+     1801 cgacacccgg gaccgcgagc gccgccggcg ccgacgacat cgccgtcggc gtggacgagg
+     1861 ccgtcgccgg gatcgtggac catctcctcg acgcgatgac tccggcggac gagcggcggc
+     1921 tgtggcccgt gtccaccatg gccggggaga ccgactcctg cacggtgcag cagggcgctg
+     1981 ccggtgtcct gggcgtcctc acgcggtact gggaactcac cggtgacgac cggctgcccg
+     2041 agctgatctc caccgccggc cactggatcg cgcaccgcac cgatctcagt tccacccgcc
+     2101 ccggcctgca cttcggcgga cgcggaacgg cctgggcgct gtacgacgcc gggcgcgccg
+     2161 tggacgacga ccggctcatg gcgcacgcga cggccctggc cctggccccg cagcagtcga
+     2221 cgccccacca cgacatcacc cacggcaccg cggggagcgg ggtcgccgcc gtccacttct
+     2281 ggcaccgcac gggtgatccg cgcttcgccg agctggtcgt cgacgcggcc gaccggctga
+     2341 ccgccgcggg ccggcgcgac cgctccgggg tgggctggcc ggtgcccgcc gaagccgcct
+     2401 ccccggaggg cggcacgggc tatctcggct tcgcccacgg aacggccggc atcggctgct
+     2461 tcctcctcgc cgccgctgcc gtgtccgggc gcccggagca cctggacctc gcggtggagg
+     2521 cgggcgagca cctgcgggac caggccgtgc tcaccggcga ggccgcccat tggcccgccc
+     2581 ggtcggcgga cccgcccacg gccgcgtact ggtgtcacgg ggcggcgggc atcgggacgt
+     2641 tcctcgtccg gctgtggcag gcgaccgggg acgacaggtt cggcgagctc gcccgccgcg
+     2701 ccacgcacgc cgtcaccgag cgcgcctccc gcgcggccct ggcccagtgc cacggtctgg
+     2761 cgggcaacgg tgacttcctc ctcgacatgg ccgacgccac gggcgacccg gtccaccgga
+     2821 ccgcggccga ggacctggcc cggctgctcc tcggcgagcg ggcccaccgc cgagcccagg
+     2881 tggtcttccc caacgagtac ggggacgtct cgaccagctg gagcgacgga tccgccggaa
+     2941 tcctggcctt cctcctgcgg atccggcacg cagacccccg gcactggatg gtccagcggc
+     3001 cggtccgagc ggcagcagga ctgtcgccgg ctcactgaac gaaggagaga accatggaga
+     3061 accacgacat cgaactgctc gcccacctcc acgccctccc ggagaccgac cccgtcggcg
+     3121 tcgacggggc gccgttcgcg gcgacgtgtg agtgcgtcgg cctgctgacg ctcctcaaca
+     3181 cggtctgtat cggcatcagc tgcgcgtagc acgcacccat gcatccggcc ggcggcccgc
+     3241 ccgggaagcc gccgaccgga tgttcccccg gaaccgcagg gaggacccga ccgcatgcag
+     3301 ccacccgccg gtgacgacga cctcgccccc gtgcccctcg gggcggccgc cgaccgtacg
+     3361 gccgtcgcac cgcacgttcc cgagccgggg tacgccatca gcacccgcgg cctggtcaag
+     3421 agttacccgg ggccgcacgg gacgagcacc ctcgcggtcc gcggcgtcga cctggacgtg
+     3481 cggcagggcg agacgttcgc cttcctcggg cccaacggcg cggggaagtc caccaccatc
+     3541 gccgtcctgt gcgccctggc ccggcccacc gccggtcagg ccaccgtcgc gggcgccgac
+     3601 gtggtcggcc ggccccacga ggtacggcgg cgcgtcggca tgctgttcca gcacagtgct
+     3661 ctggacgggg atctgacggc cgagcagaac ctcttcatcc acgcccgcct gtacgggctg
+     3721 tcccggcgcc gggcccgctc gcgcaccgcg gaggttctcg ggacggccgg gctgaccgac
+     3781 cggcggcgct cccccgtacg caccctgtcg gggggcatgc ggcggcgcct ggagatcgcc
+     3841 cgggccctgc tgcactcgcc ccgcgtgctg ttcctcgacg agccgaccac gggactcgac
+     3901 ccgcacgccc gcgcccaggt ctgggaccag ctgcgcgcgc tgcgcgaccg ggacggcagc
+     3961 acgctcttcg tcaccaccca ctacctggac gaggcggaga actgcgatcg catcgccatc
+     4021 atcgaccgcg gccgcgtggt ggcgcggggc acgccccgag cgctgaaggc ggcgatcggg
+     4081 gacgaccggg tcgtcctgcg gaccggcgac gacgcggtgg cgggacggat cgtgtgcggc
+     4141 ctggttccgc cggaccgggc tgtcaccgtg gacaccggcg gagtctccct gcggctgccg
+     4201 gagggcagca cgtggattcc gcggctgtgc gcggcgctgc aacgccacgg cgtcgccgtg
+     4261 cacgccgctt ccgcggcccc gcccacgctc gacgacgtct tcttccacca caccggccgc
+     4321 agtctggacg cccccgggac gggccgcccg ccggccggtc ccaccccgcc gtccgtggcc
+     4381 gcgccgtccg tgtccgcgcc ggacgcggga ggcgagcgat gaccgacctc acggtgaaga
+     4441 ccccccggac cacgggcacg gcggtctcgc gcgtctccgg cgacggcgac ggtcggggct
+     4501 ccgacggcgg tggcaggggg cgggcggccc ggctccggcg cgaactgcgc gcgatccacg
+     4561 ccctggtcca ccgcgacctg ctgcggctcg cgggccagcg cacccacacg gcgctgatgc
+     4621 tgctgcaccc ggtgctctac ctcctcgtcc tgggaggcgg gctcgccgcc ctcatcccgc
+     4681 gctcctccct gggcgtcggc taccagacgt atctcttccc cggcatgctg atgatgacgg
+     4741 tgcagacccc ggccatcatg gtcggcatcc gtctgatcac cgaccggcag agcggctacg
+     4801 tgcgggagct gctcatggcc cccgtcggcc gcaccaccct cctcctgggg cactgcgcgg
+     4861 gcggcacgtt gacggccacg gcgcagggcg ccgtgctgct cggcctggtc ggcacggtcg
+     4921 gcctgcccta cgacccgctc ctcctggtcc tgctgctggg cgggatggtc ctggcctcgt
+     4981 tcaccatcac cgcgctggcc ctgaccctgg ccgtgtccct gcgcagggcg gagacgttcc
+     5041 acaccctcct cggcgtggtc atgatgccgc tgctgttcct ctccggcggc ttcttccccc
+     5101 tgggggcgct gcccggctgg gcccatgccg tcgccggcgc caacccgctg gccctcgccg
+     5161 tggacctgct gcgccggtgc atcgcctacc aagtgcccgg tgggcaggcg gagaccggcg
+     5221 tcgagtggga cggccggcag cctccccttc ccctcgaagc gggtctcctc ctctccgtcg
+     5281 gcgctgtcgc cctgttctgg gccgcgcgcc gcttcaaccg tcctgactga cgtaccggt
+//
+

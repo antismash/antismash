@@ -441,21 +441,6 @@ nav {
     }
 }
 
-.dha {
-    @include bold;
-    color: mediumseagreen;
-}
-
-.dhb {
-    @include bold;
-    color: mediumorchid;
-}
-
-.cys {
-    @include bold;
-    color: royalblue;
-}
-
 .macrolactam {
     @include bold;
     color: red;
@@ -1504,7 +1489,7 @@ ul.dropdown-options {
         .ripp-segment-sequence {
             @extend .serif;
         }
-        .ripp-dehydrated {
+        .ripp-alternative {
             span {
                 padding-left: 0.05em;
                 padding-right: 0.05em;
@@ -1521,6 +1506,20 @@ ul.dropdown-options {
             margin-left: 3em;
         }
 
+    }
+    .ripp-type-body {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: start;
+
+        .ripp-type-motifs {
+            overflow-x: auto;
+        }
+
+        > .ripp-legend {
+            position: static;
+            margin-left: 1em;
+        }
     }
 }
 

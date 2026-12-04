@@ -19,8 +19,6 @@ from antismash.common.comparippson.data_structures import (
     Hit,
     Segment,
 )
-from antismash.common.html_renderer import RIPP_CLASSES
-
 
 def create_dummy_db(name="some name", version="7.4", url="http://nowhere/@accession@",
                     id_format="@accession@", description_format="some @description@",
@@ -145,18 +143,42 @@ class TestMultiDBResults(unittest.TestCase):
             # but if that's replaced, they should be identical
             assert aliased_html.replace(aliased, actual) == actual_html
 
-    def test_colour_subset(self):
-        # S -> dha, T -> dhb
-        base = self.results.get_html_for_query("first")
-        assert 'class="dhb">T<' in base and len(base) > 100
-        all_chars = "".join(RIPP_CLASSES)
-        full = self.results.get_html_for_query("first", colour_subset=all_chars)
-        assert base == full
-        some = self.results.get_html_for_query("first", colour_subset="SC")
-        assert 'class="dhb"' not in some
-        none = self.results.get_html_for_query("first", colour_subset="")
-        for val in RIPP_CLASSES.values():
-            assert f'class="{val}"' not in none
+    def test_class_mapping(self):
+        html = self.results.get_html_for_query("first", class_mapping={"T": "custom-t"})
+        assert 'class="custom-t">T<' in html
+
+    def test_class_mapping_any_residue(self):
+        html = self.results.get_html_for_query("first", class_mapping={"I": "custom-i"})
+        assert 'class="custom-i">I<' in html
+
+    def test_empty_class_mapping(self):
+        html = self.results.get_html_for_query("first", class_mapping={})
+        assert "TIVS" in html.replace("<span>", "").replace("</span>", "")
+
+    def test_unsafe_class_name(self):
+        with self.assertRaises(ValueError):
+            self.results.get_html_for_query("first", class_mapping={"S": 'x" onclick="alert(1)'})
+
+    def test_near_matches_follow_class_mapping(self):
+        query = create_dummy_segment(sequence="TIVS")
+        reference = create_dummy_segment(sequence="TIVC")
+        results = analysis.MultiDBResults([
+            analysis.DBResults(create_dummy_db(), {
+                "first": [create_dummy_hit("first", query=query, reference=reference)],
+            }, {}),
+        ], {})
+        # S and C both have a class, so their mismatch is a near match
+        html = results.get_html_for_query("first", class_mapping={"S": "custom-s", "C": "custom-c"})
+        assert "near-match-cycle" in html
+        # but not if only one of them has a class
+        html = results.get_html_for_query("first", class_mapping={"S": "custom-s"})
+        assert "near-match-cycle" not in html
+
+    def test_length_note_rendered(self):
+        # the default dummy hit aligns a full query of 5 to part of a reference of 12
+        html = self.results.get_html_for_query("first")
+        assert "(of 12)" in html
+        assert "(of 5)" not in html
 
     def test_empty(self):
         results = analysis.MultiDBResults([], {})
@@ -165,6 +187,29 @@ class TestMultiDBResults(unittest.TestCase):
 
 
 class TestHits(unittest.TestCase):
+    def test_length_note(self):
+        # the lazA example: a full 14-residue query aligned to residues 1-14 of a 26-residue reference
+        query = create_dummy_segment("SWGSCSCQASSSCA", 1, 14, 14)
+        reference = create_dummy_segment("SWGSCSCQASSSCA", 1, 14, 26)
+        hit = create_dummy_hit(match_count=14, query=query, reference=reference)
+        assert hit.get_length_note(reference) == "(of 26)"
+        assert hit.get_length_note(query) == ""
+        # the longer sequence can be the query
+        hit = create_dummy_hit(match_count=14, query=reference, reference=query)
+        assert hit.get_length_note(reference) == "(of 26)"
+        assert hit.get_length_note(query) == ""
+
+    def test_length_note_full_alignment(self):
+        # equal lengths and fully aligned need no note
+        segment = create_dummy_segment("TIVSA", 1, 5, 5)
+        hit = create_dummy_hit(query=segment, reference=create_dummy_segment("TIVSA", 1, 5, 5))
+        assert hit.get_length_note(hit.query) == hit.get_length_note(hit.reference) == ""
+        # but equal lengths, partly aligned, note both
+        query = create_dummy_segment("IVS", 2, 4, 5)
+        reference = create_dummy_segment("IVS", 1, 3, 5)
+        hit = create_dummy_hit(match_count=3, query=query, reference=reference)
+        assert hit.get_length_note(query) == hit.get_length_note(reference) == "(of 5)"
+
     def test_parsing_single(self):
         # if this format changes, parsing will also change and the test has to update
         assert Hit.BLAST_FORMAT == "6 qacc sacc nident qseq qstart qend qlen sseq sstart send slen"
@@ -214,6 +259,30 @@ class TestHits(unittest.TestCase):
         hit = create_dummy_hit(query=query, reference=ref)
         consensus = hit.get_consensus()
         assert consensus == "TTWTVT   ++ STIS NNC"  # from blast itself
+
+    def test_consensus_html_near_matches(self):
+        # S/C, A/S, and C/T mismatches, separated by matching G
+        hit = create_dummy_hit(query=create_dummy_segment(sequence="SGAGC"),
+                               reference=create_dummy_segment(sequence="CGSGT"))
+        mapping = {"S": "custom-s", "C": "custom-c", "T": "custom-t"}
+        html = hit.get_consensus_html(mapping)
+        # S/C and C/T are near matches, A/S isn't, as A has no class
+        assert html.count("near-match-cycle") == 2
+
+    def test_consensus_html_matches_coloured(self):
+        hit = create_dummy_hit(query=create_dummy_segment(sequence="SGC"),
+                               reference=create_dummy_segment(sequence="SGT"))
+        html = hit.get_consensus_html({"S": "custom-s", "G": "custom-g"})
+        # matching residues in the consensus are coloured
+        assert "custom-s" in html
+        assert "custom-g" in html
+
+    def test_consensus_html_no_classes(self):
+        hit = create_dummy_hit(query=create_dummy_segment(sequence="SGC"),
+                               reference=create_dummy_segment(sequence="CGS"))
+        html = hit.get_consensus_html({})
+        assert "near-match-cycle" not in html
+        assert "class=" not in html
 
 
 class TestConsensus(unittest.TestCase):

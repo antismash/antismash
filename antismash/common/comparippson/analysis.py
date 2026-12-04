@@ -12,7 +12,6 @@ from antismash.common import path
 from antismash.common.html_renderer import (
     FileTemplate,
     Markup,
-    RIPP_CLASSES,
 )
 from antismash.common.subprocessing import execute
 from antismash.config import ConfigType
@@ -86,18 +85,27 @@ class MultiDBResults(JsonConvertible):
         db_results = [DBResults.from_json(hits) for hits in data["db_results"]]
         return cls(db_results, data["aliases"])
 
-    def get_html_for_query(self, name: str, colour_subset: str = None) -> Markup:
+    def get_html_for_query(
+        self,
+        name: str,
+        class_mapping: dict[str, str] | None = None,
+    ) -> Markup:
         """ Generates the relevant HTML for the given query
 
             Arguments:
                 name: the name of the query as used to initially generate the results
-                colour_subset: an optional subset of RIPP_CLASSES keys, in cases
-                               where the defaults are not wanted
+                class_mapping: an optional dictionary mapping residues to CSS class names.
+                               The keys moonlight as interchangeable residues for the near-match
+                               highlighting.
+                               Mutually exclusive with colour_subset.
 
             Returns:
                 a Markup instance with the constructed HTML
         """
         assert self.by_query is not None
+        if class_mapping is None:
+            class_mapping = {}
+
         query = self.aliases.get(name, name)
         display_name = name
         if self.aliases.get(query):
@@ -105,14 +113,6 @@ class MultiDBResults(JsonConvertible):
 
         if query not in self.by_query:
             return Markup("")
-
-        if colour_subset is not None:
-            for char in colour_subset:
-                if char not in RIPP_CLASSES:
-                    expected = "".join(RIPP_CLASSES)
-                    raise ValueError(f"Unknown character(s) '{char}' in subset of '{expected}'")
-        else:
-            colour_subset = "".join(RIPP_CLASSES)
 
         template = FileTemplate(path.get_full_path(__file__, "templates", "generic.html"))
         chunks = []
@@ -141,7 +141,7 @@ class MultiDBResults(JsonConvertible):
             # sort by descending similarity, descending group size, and ascending name, in that order
             # pylint:disable=cell-var-from-loop
             groups.sort(key=lambda g: (-g[0].similarity, -len(hits), db.build_identifier_for_hit(g[0])))
-            chunks.append(template.render(colour_subset=colour_subset,
+            chunks.append(template.render(class_mapping=class_mapping,
                                           name=display_name, db=db, groups=groups))
             # pylint:enable=cell-var-from-loop
         return Markup("".join(chunks))
