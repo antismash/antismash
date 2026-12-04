@@ -441,21 +441,6 @@ nav {
     }
 }
 
-.dha {
-    @include bold;
-    color: mediumseagreen;
-}
-
-.dhb {
-    @include bold;
-    color: mediumorchid;
-}
-
-.cys {
-    @include bold;
-    color: royalblue;
-}
-
 .macrolactam {
     @include bold;
     color: red;

@@ -12,7 +12,6 @@ from antismash.common import path
 from antismash.common.html_renderer import (
     FileTemplate,
     Markup,
-    RIPP_CLASSES,
 )
 from antismash.common.subprocessing import execute
 from antismash.config import ConfigType
@@ -89,15 +88,13 @@ class MultiDBResults(JsonConvertible):
     def get_html_for_query(
         self,
         name: str,
-        colour_subset: str | None = None,
         class_mapping: dict[str, str] | None = None,
+        label: str | None = None,
     ) -> Markup:
         """ Generates the relevant HTML for the given query
 
             Arguments:
                 name: the name of the query as used to initially generate the results
-                colour_subset: an optional subset of RIPP_CLASSES keys, in cases
-                               where the defaults are not wanted
                 class_mapping: an optional dictionary mapping residues to CSS class names.
                                The keys moonlight as interchangeable residues for the near-match
                                highlighting.
@@ -109,7 +106,8 @@ class MultiDBResults(JsonConvertible):
                 a Markup instance with the constructed HTML
         """
         assert self.by_query is not None
-        class_mapping = _get_class_mapping(colour_subset, class_mapping)
+        if class_mapping is None:
+            class_mapping = {}
 
         query = self.aliases.get(name, name)
         if query not in self.by_query:
@@ -146,27 +144,6 @@ class MultiDBResults(JsonConvertible):
                                           label=label, db=db, groups=groups))
             # pylint:enable=cell-var-from-loop
         return Markup("".join(chunks))
-
-
-def _get_class_mapping(
-    colour_subset: str | None = None,
-    class_mapping: dict[str, str] | None = None
-) -> dict[str, str]:
-    """ Convert a colour subset into a class mapping, or use the provided class mapping. """
-    if colour_subset is not None and class_mapping is not None:
-        raise ValueError("Cannot specify both colour_subset and class_mapping")
-
-    if colour_subset is not None:
-        for char in colour_subset:
-            if char not in RIPP_CLASSES:
-                expected = "".join(RIPP_CLASSES)
-                raise ValueError(f"Unknown character(s) '{char}' in subset of '{expected}'")
-        class_mapping = {char: RIPP_CLASSES[char] for char in colour_subset}
-
-    if class_mapping is None:
-        class_mapping = dict(RIPP_CLASSES)
-
-    return class_mapping
 
 
 def _parse_simple_hits(handle: IO, threshold: float, database: ComparippsonDB) -> Dict[str, List[Hit]]:

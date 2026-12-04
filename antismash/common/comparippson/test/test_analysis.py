@@ -19,8 +19,6 @@ from antismash.common.comparippson.data_structures import (
     Hit,
     Segment,
 )
-from antismash.common.html_renderer import RIPP_CLASSES
-
 
 
 def create_dummy_db(name="some name", version="7.4", url="http://nowhere/@accession@",
@@ -145,49 +143,17 @@ class TestMultiDBResults(unittest.TestCase):
             assert aliased_html == actual_html
             assert aliased not in aliased_html
 
-    def test_colour_subset(self):
-        # S -> dha, T -> dhb
-        base = self.results.get_html_for_query("first")
-        assert 'class="dhb">T<' in base and len(base) > 100
-        all_chars = "".join(RIPP_CLASSES)
-        full = self.results.get_html_for_query("first", colour_subset=all_chars)
-        assert base == full
-        some = self.results.get_html_for_query("first", colour_subset="SC")
-        assert 'class="dhb"' not in some
-        none = self.results.get_html_for_query("first", colour_subset="")
-        for val in RIPP_CLASSES.values():
-            assert f'class="{val}"' not in none
-
     def test_class_mapping(self):
         html = self.results.get_html_for_query("first", class_mapping={"T": "custom-t"})
         assert 'class="custom-t">T<' in html
-        # only the given mapping is used, not the defaults
-        for val in RIPP_CLASSES.values():
-            assert f'class="{val}"' not in html
 
     def test_class_mapping_any_residue(self):
-        # not limited to the residues coloured by default
-        assert "I" not in RIPP_CLASSES
         html = self.results.get_html_for_query("first", class_mapping={"I": "custom-i"})
         assert 'class="custom-i">I<' in html
 
     def test_empty_class_mapping(self):
         html = self.results.get_html_for_query("first", class_mapping={})
         assert "TIVS" in html.replace("<span>", "").replace("</span>", "")
-        for val in RIPP_CLASSES.values():
-            assert f'class="{val}"' not in html
-
-    def test_class_mapping_equivalent_to_subset(self):
-        subset = self.results.get_html_for_query("first", colour_subset="SC")
-        mapping = self.results.get_html_for_query("first", class_mapping={"S": "dha", "C": "cys"})
-        assert subset == mapping
-
-    def test_both_colour_options(self):
-        with self.assertRaisesRegex(ValueError, "both"):
-            self.results.get_html_for_query("first", colour_subset="S", class_mapping={"S": "dha"})
-        # even if the query has no results
-        with self.assertRaisesRegex(ValueError, "both"):
-            self.results.get_html_for_query("missing", colour_subset="S", class_mapping={"S": "dha"})
 
     def test_unsafe_class_name(self):
         with self.assertRaises(ValueError):
