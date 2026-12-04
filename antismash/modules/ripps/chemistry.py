@@ -16,6 +16,9 @@ WATER_MONOISOTOPIC = 18.010565
 # two hydrogens lost in cyclizations, crosslinks, and other oxidations
 DIHYDROGEN = 2.02
 DIHYDROGEN_MONOISOTOPIC = 2.01565
+# carbon dioxide lost in decarboxylations
+CARBON_DIOXIDE = 44.01
+CARBON_DIOXIDE_MONOISOTOPIC = 43.98983
 # oxygen gained in oxidations
 OXYGEN = 15.99
 OXYGEN_MONOISOTOPIC = 15.994915
