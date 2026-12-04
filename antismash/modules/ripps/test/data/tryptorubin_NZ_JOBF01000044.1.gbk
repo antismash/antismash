@@ -1,0 +1,49 @@
+LOCUS       NZ_JOBF01000044         1213 bp    DNA     linear   CON 05-MAY-2026
+DEFINITION  Streptomyces varsoviensis strain NRRL ISP-5346 contig44.1, whole
+            genome sequence.
+ACCESSION   NZ_JOBF01000044
+VERSION     NZ_JOBF01000044.1
+KEYWORDS    .
+SOURCE      Streptomyces varsoviensis
+  ORGANISM  Streptomyces varsoviensis
+            Bacteria; Bacillati; Actinomycetota; Actinomycetes;
+            Kitasatosporales; Streptomycetaceae; Streptomyces.
+COMMENT     Trimmed from NZ_JOBF01000044.1 bases 9365..10577 by
+            antismash.trim_genbank
+FEATURES             Location/Qualifiers
+     source          1..1213
+                     /mol_type="genomic DNA"
+                     /organism="Streptomyces varsoviensis"
+     CDS             1..90
+                     /codon_start=1
+                     /locus_tag="IF55_RS41065"
+                     /protein_id="WP_245661656.1"
+                     /transl_table=11
+     CDS             167..1213
+                     /codon_start=1
+                     /locus_tag="IF55_RS34875"
+                     /protein_id="WP_030892401.1"
+                     /transl_table=11
+ORIGIN
+        1 atggaggaat ttatgaagct ggttcacctg gtcaacaagt tccgttcgga gaagagcctc
+       61 aaggcatact cctggtacca gtggctctga tcgagtagtt tttcaccggc cccgggccgg
+      121 ccggcgaccc cggccggccc gggcagccca gcaacggagt tcacccatgc caatgcatcg
+      181 caccggcggg agcactcggg ccgtagagtt cgcgccgcgc atcgcggaac tgctcagccg
+      241 ctatggcgat gcgccgctgt tccgtctgga accggacacc atcggcatag ccgaccccga
+      301 cctcatgaac gccgtactga gcggcaggcc ggccaacgaa cacgaacgcc ccaccttcaa
+      361 gcccgtgcag ggcaggtcgg tgacgcgcac cgaagcctcc gccttcatgc aggccctggg
+      421 cgcggacgtg cgggcggcgc tccagcgccc ggtggactcg gcggccgacg tcagcggccc
+      481 ctggccgcac gccggacacg tctatctccg cgacctcctt ttcggccgcg aacacctgcg
+      541 cttccgcgtt ctggtggacc gcagactgga gctcacgccg aaattgacct gggcggccgt
+      601 ggcctccggc gccgccgtgc tgggcagacc gaagagcgac gaaccgctct ccaagctcgc
+      661 caccctcgtt ctcgattcgc agaactaccg cgaccgccgc cacgccatgt tcctctaccg
+      721 gcgaatgggc gcgccgatgt gcttcacggt gtccgcgctc gttaccagcg ccctgtggct
+      781 cggcgccccg ttccgcgacg acatgtcgaa tcggaacatc ctcctggaag ctctgcgcct
+      841 gctgccgccg tcgtggaaca tcctgcgcgt ggcctccccg gaattccttt ccgtggacga
+      901 acgcatcggc cccggggacg acattctgct gttccccttg ctgagccacc gcaacccgaa
+      961 attctgggac gatcccgagg aattcctccc cgaacgctgg gacgaactcg acagcgagaa
+     1021 ccaccccggc tacctcccct tcggccccac cagcgaacgc tgctgggccc gtcacatggt
+     1081 cttccccctc gccgaacgcc tcctcgacct cgtacgccgc gacggcctcg tcgtgagccc
+     1141 cgaccagacc aaggtcaaag tcgaactggg cgggctgctg gaattgtcgg aggtccggat
+     1201 ggtgcgcccg tga
+//
