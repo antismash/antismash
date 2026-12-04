@@ -20,9 +20,9 @@ from antismash.modules.ripps.results import RiPPResults
     pytest.param("AP012495.1_c14_missing_precursor.gbk", id="unannotated"),
 ])
 def test_ap012495(filename):
-    genbank = path.get_full_path(__file__, "..", "..", "sactipeptides", "test", "data", filename)
+    genbank = path.get_full_path(__file__, "data", filename)
     args = helpers.build_module_limitation_arg([ripps, antismash.outputs.gbk], include_all_outputs=False)
-    options = build_config(args + ["--ripps", "--cpus", "1"],
+    options = build_config(args + ["--cpus", "1"],
                            isolated=True, modules=antismash.get_all_modules())
     try:
         results = helpers.run_and_regenerate_results_for_module(genbank, ripps, options)

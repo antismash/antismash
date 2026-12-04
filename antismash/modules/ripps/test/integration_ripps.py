@@ -92,8 +92,7 @@ class RunOutputs:
 
 def run_nisin(ripp_types):
     args = helpers.build_module_limitation_arg([ripps])
-    options = build_config(args + ["--ripps"],
-                           isolated=True, modules=antismash.get_all_modules())
+    options = build_config(args, isolated=True, modules=antismash.get_all_modules())
     outputs = {}
 
     def callback(output_dir):

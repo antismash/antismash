@@ -22,7 +22,7 @@ DECOY = "MSVLDDETLKMRYIELVRKGILESDECASYASKDELKPCMKQKVAEFDDFFVPGTVLISERASYRLRVGYP
 
 @pytest.fixture(scope="module", name="options")
 def ripp_options():
-    options = build_config(["--ripps", "--cpus", "1"], isolated=True, modules=[ripps])
+    options = build_config(["--cpus", "1"], isolated=True, modules=[ripps])
     try:
         ripps.prepare_data()
         yield options

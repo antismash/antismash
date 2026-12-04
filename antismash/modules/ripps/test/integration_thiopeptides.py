@@ -22,12 +22,12 @@ from antismash.modules.ripps.results import Precursor, RiPPResults
 from antismash.modules.ripps.types import Product
 
 
-THIOPEPTIDE_DATA = path.get_full_path(__file__, "..", "..", "thiopeptides", "test", "data")
+THIOPEPTIDE_DATA = path.get_full_path(__file__, "data")
 
 
 def run_ripps(filename: str) -> tuple[RiPPResults, Record]:
     args = helpers.build_module_limitation_arg([ripps, antismash.outputs.gbk], include_all_outputs=False)
-    options = build_config(args + ["--ripps", "--cpus", "1"],
+    options = build_config(args + ["--cpus", "1"],
                            isolated=True, modules=antismash.get_all_modules())
     records: list[Record] = []
 

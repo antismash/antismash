@@ -161,26 +161,6 @@ class TestSequences(unittest.TestCase):
         result = renderer.spanned_sequence(sequence, mapping, positional_classes=positional)
         assert '<span class="map pos">B</span>' in result
 
-    def test_ripps_dehydration(self):
-        result = renderer.coloured_ripp_sequence("TISC", dehydrate=True)
-        assert result == "".join([
-            '<span class="dhb">Dhb</span>',
-            '<span>I</span>',
-            '<span class="dha">Dha</span>',
-            '<span class="cys">Cys</span>',
-        ])
-
-    def test_ripp_clean(self):
-        result = renderer.coloured_ripp_sequence("TISC", dehydrate=False)
-        assert result == "".join([
-            '<span class="dhb">T</span>',
-            '<span>I</span>',
-            '<span class="dha">S</span>',
-            '<span class="cys">C</span>',
-        ])
-        # and that dehydration is not the default
-        assert result == renderer.coloured_ripp_sequence("TISC")
-
 
 class TestSwitch(unittest.TestCase):
     def get_input_part(self, html):

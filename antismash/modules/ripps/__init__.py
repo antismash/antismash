@@ -21,14 +21,7 @@ SHORT_DESCRIPTION = "RiPP precursor peptide prediction"
 
 def get_arguments() -> ModuleArgs:
     """ Build the args for the RiPPs module """
-    args = ModuleArgs("Advanced options", "ripps", enabled_by_default=False)
-    args.add_analysis_toggle(
-        "ripps",
-        dest="ripps",
-        action="store_true",
-        default=False,
-        help="Enable RiPP precursor peptide prediction",
-    )
+    args = ModuleArgs("Advanced options", "ripps", enabled_by_default=True)
     return args
 
 
@@ -73,7 +66,7 @@ def check_prereqs(options: ConfigType) -> list[str]:
 
 def is_enabled(options: ConfigType) -> bool:
     """ Returns True if the RiPPs module is enabled """
-    return options.ripps
+    return options.ripps_enabled and not options.is_module_excluded(NAME)
 
 
 def regenerate_previous_results(previous: dict[str, Any], record: Record,

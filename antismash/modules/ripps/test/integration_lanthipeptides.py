@@ -34,8 +34,7 @@ def run_ripps(filename: str) -> RunOutputs:
     if not os.path.isabs(filename):
         filename = path.get_full_path(__file__, "data", filename)
     args = helpers.build_module_limitation_arg([ripps])
-    options = build_config(args + ["--ripps"],
-                           isolated=True, modules=antismash.get_all_modules())
+    options = build_config(args, isolated=True, modules=antismash.get_all_modules())
     outputs = {}
 
     def callback(output_dir):

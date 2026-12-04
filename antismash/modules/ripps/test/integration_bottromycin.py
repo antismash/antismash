@@ -32,7 +32,7 @@ def test_bottromycin_a2(missing_annotation, tmp_path):
         SeqIO.write(source, genbank, "genbank")
 
     args = helpers.build_module_limitation_arg([ripps, antismash.outputs.gbk], include_all_outputs=False)
-    options = build_config(args + ["--ripps", "--cpus", "1"],
+    options = build_config(args + ["--cpus", "1"],
                            isolated=True, modules=antismash.get_all_modules())
     try:
         results = helpers.run_and_regenerate_results_for_module(str(genbank), ripps, options)
@@ -71,7 +71,7 @@ def test_bottromycin_core_follows_initiator():
     builder.add_anchor(1000, domain="botH")
     record = builder.build(products=["bottromycin"])
 
-    options = build_config(["--ripps", "--cpus", "1"], isolated=True, modules=[ripps])
+    options = build_config(["--cpus", "1"], isolated=True, modules=[ripps])
     try:
         results = ripps.run_on_record(record, None, options)
     finally:

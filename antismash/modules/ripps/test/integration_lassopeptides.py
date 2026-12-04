@@ -22,7 +22,7 @@ from .helpers import RecordBuilder
 @pytest.fixture(name="options")
 def ripp_options():
     args = helpers.build_module_limitation_arg([ripps, antismash.outputs.gbk], include_all_outputs=False)
-    options = build_config(args + ["--ripps", "--cpus", "1"],
+    options = build_config(args + ["--cpus", "1"],
                            isolated=True, modules=antismash.get_all_modules())
     try:
         yield options
@@ -31,7 +31,7 @@ def ripp_options():
 
 
 def run_ripps(filename: str, options: ConfigType) -> Precursor:
-    genbank = path.get_full_path(__file__, "..", "..", "lassopeptides", "test", "data", filename)
+    genbank = path.get_full_path(__file__, "data", filename)
     results = helpers.run_and_regenerate_results_for_module(genbank, ripps, options)
     assert isinstance(results, RiPPResults)
     predictions = [precursor for precursor in results.precursors

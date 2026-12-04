@@ -12,7 +12,10 @@ import sys
 from typing import Any, Dict, List
 
 from antismash.common import json
+from antismash.common.secmet.locations import location_from_string
+from antismash.common.serialiser import record_from_json
 from antismash.config.args import ReadableFullPathAction
+from antismash.modules.ripps.results import RiPPResults
 
 
 @dataclass
@@ -46,6 +49,8 @@ ASDB_METADATA = Metadata(
     name="antiSMASH-DB",
     url="https://antismash-db.secondarymetabolites.org/area?record=@accession@&start=@start@&end=@end@",
 )
+
+LEGACY_RIPP_MODULES = ("lanthipeptides", "lassopeptides", "sactipeptides", "thiopeptides")
 
 
 @dataclass
@@ -125,26 +130,36 @@ def gather_entries(files: List[str]) -> List[Entry]:
             # restore truncated names if possible
             if accession.endswith(".."):
                 accession = record["annotations"]["accessions"][0]
-            for module in RIPP_MODULES:
-                results = record["modules"].get(module.__name__)
+            modules = record["modules"]
+            if "antismash.modules.ripps" in modules:
+                rebuilt = record_from_json(record, data.get("taxon", "bacteria"))
+                ripp_results = RiPPResults.from_json(modules["antismash.modules.ripps"], rebuilt)
+                if ripp_results is None:
+                    raise ValueError(f"Cannot read RiPP results for {accession} in {json_path}")
+                for precursor in ripp_results.precursors:
+                    for motif in precursor.prepeptides:
+                        entries.append(AntismashEntry(
+                            accession, motif.get_name(), precursor.ripp_type.description,
+                            len(entries) + 1, motif.core, int(motif.location.start), int(motif.location.end),
+                        ))
+                continue
+
+            for name in LEGACY_RIPP_MODULES:
+                results = modules.get(f"antismash.modules.{name}")
                 if not results:
                     continue
-                name = module.__name__.rsplit(".", 1)[-1]
-                ripp_type = name.title()
-                # some RiPP modules keep motifs in different layouts
+                motifs = results["motifs"]
                 if name == "thiopeptides":
-                    motifs = results["motifs"]
-                elif name in ["lanthipeptides", "lassopeptides", "sactipeptides", "thiopeptides"]:
-                    motifs = []
-                    for _locus, motifs_for_locus in results["motifs"].items():
-                        motifs.extend(motifs_for_locus)
+                    record_motifs = motifs
                 else:
-                    raise ValueError(f"Unknown RiPP module: {name}, {module}")
-                for motif in motifs:
-                    assert isinstance(motif, dict), (module.__name__, motif)
+                    record_motifs = []
+                    for motifs_for_locus in motifs.values():
+                        record_motifs.extend(motifs_for_locus)
+                for motif in record_motifs:
+                    assert isinstance(motif, dict), (name, motif)
                     location = location_from_string(motif["location"])
                     locus = motif["locus_tag"]
-                    entries.append(AntismashEntry(accession, locus, ripp_type, len(entries) + 1,
+                    entries.append(AntismashEntry(accession, locus, name.title(), len(entries) + 1,
                                                   motif["core"], location.start, location.end))
 
     for filename in files:
@@ -363,23 +378,6 @@ if __name__ == "__main__":
     if args.data and args.lof:
         print("Both '--data' and '--lof' were provided, only one can be used", file=sys.stderr)
         sys.exit(1)
-
-    if args.asdb:
-        # having this import here avoids needing it at all for mibig mode
-        # the "from" method of importing is required to work around a mypy issue
-        from antismash.modules import (
-            lanthipeptides,
-            lassopeptides,
-            sactipeptides,
-            thiopeptides,
-        )
-        from antismash.common.secmet.locations import location_from_string
-        RIPP_MODULES = [
-            lanthipeptides,
-            lassopeptides,
-            sactipeptides,
-            thiopeptides,
-        ]
 
     try:
         main(args.output_base_dir, args.version, data_dir=args.data, mibig=args.mibig, asdb=args.asdb,
