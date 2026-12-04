@@ -15,13 +15,6 @@ from antismash.config import get_config
 
 _ANTISMASH_JS_VERSION = "0.18"  # major and minor only, always use the latest patch
 COMPOUND_DISPLAY_CLASS = "compound-display"
-# defaults for RiPP sequence classes and substitutions
-RIPP_CLASSES = {
-    "S": "dha",
-    "T": "dhb",
-    "C": "cys",
-}
-RIPP_SUBSTITUTIONS = {key: val.title() for key, val in RIPP_CLASSES.items()}
 WILDCARD_TEMPLATE = "@!{0}!@"
 
 
@@ -192,30 +185,6 @@ def spanned_sequence(sequence: str, class_mapping: Dict[str, str],
     return Markup("".join(spans))
 
 
-def coloured_ripp_sequence(sequence: str, dehydrate: bool = False, colour_subset: str = None,
-                           positional_classes: dict[int, str] = None) -> Markup:
-    """ Builds an HTML fragment with spans for each character, using a predefined
-        set of span classes and substitutions.
-
-        Arguments:
-            sequence: the sequence string to build from
-            dehydrate: whether to substitute in dehydrations (e.g. "T" -> "Dbh")
-            colour_subset: a subset of normally coloured RiPP characters to restrict colouring to
-            positional_classes: a dictionary mapping sequence index to any additional HTML classes to insert
-
-        Returns:
-            an HTML fragment as a Markup instance
-    """
-    if colour_subset is not None:
-        classes = {c: RIPP_CLASSES[c] for c in colour_subset}
-    else:
-        classes = RIPP_CLASSES
-    if not dehydrate:
-        return spanned_sequence(sequence, classes, positional_classes=positional_classes)
-    return spanned_sequence(sequence, classes, substitutions=RIPP_SUBSTITUTIONS,
-                            positional_classes=positional_classes)
-
-
 def collapser_end() -> Markup:
     """ Builds the end of a collapser, must be matched with a collapser_start() call.
     """
@@ -375,7 +344,6 @@ class _Template:  # pylint: disable=too-few-public-methods
             "cds_selector_span": cds_selector_span,
             "collapser_start": collapser_start,
             "collapser_end": collapser_end,
-            "coloured_ripp_sequence": coloured_ripp_sequence,
             "help_tooltip": help_tooltip,
             "replace_with": replace_with,
             "selected_cds_marker": selected_cds_marker,
