@@ -19,21 +19,13 @@ from antismash.modules.ripps.types import ALL_RIPPS
 # Remove entries from this set as types are added for them.
 NO_PREDICTION_YET = frozenset({
     "RaS-RiPP",
-    "archaeal-RiPP",
     "bottromycin",
     "crocagin",
-    "cyclic-lactone-autoinducer",
     "epipeptide",
     "fungal-RiPP",
-    "glycocin",
     "guanidinotides",
-    "linaridin",
     "methanobactin",
-    "microviridin",
-    "proteusin",
-    "ranthipeptide",
     "redox-cofactor",
-    "spliceotide",
     "thioamitides",
 })
 
