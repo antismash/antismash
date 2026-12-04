@@ -21,6 +21,7 @@ from antismash.outputs import gbk
 
 RECORD_PATH = path.get_full_path(__file__, "data", "ANIA_07825_15genes_only_promoters.gbk")
 
+
 def _run_saved_record() -> fungal_boundary.BoundaryDetectionResults:
     """Run the detection module on a subset of Aspergillus nidulans BN001304.1 contig."""
     record = Record.from_genbank(RECORD_PATH, taxon="fungi")[0]
@@ -70,7 +71,7 @@ class TestFungalBoundaryIntegration(unittest.TestCase):
         mock_bg[869] = 5e-4
 
         # If running with this contig https://www.ncbi.nlm.nih.gov/nuccore/BN001304
-        # which has the full aflatoxin BGC with ANIA_07825 as the core  
+        # which has the full aflatoxin BGC with ANIA_07825 as the core
         # Then the predicted boundry should span from ANIA_11012 to ANIA_07825
         with patch.object(fungal_boundary.prediction, "get_motif_id_to_bg_freq", return_value=mock_bg):
             with patch.multiple(config, MIN_GENES_PER_CONTIG=15, MAX_GENES_IN_BGC=7):

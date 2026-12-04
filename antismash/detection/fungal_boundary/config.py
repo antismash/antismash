@@ -19,7 +19,7 @@ class FungalBoundariesConfig:
     MAX_SPACER = 15                # max bases allowed between the two arms
     LINEAR_LENGTH = 6              # bases in a linear motif
     MAX_MOTIFS_PER_PROMOTER = 3
-    MIN_LLR = 18.5                   # minimum LLR required to report a boundary
+    MIN_LLR = 19                   # minimum LLR required to report a boundary
 
     @property
     def spacers(self) -> int:

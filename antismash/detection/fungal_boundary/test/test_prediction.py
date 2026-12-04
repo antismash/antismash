@@ -25,13 +25,20 @@ def gene_with_promoter_counts(
     *,
     name: str = "gene",
     is_anchor: bool = False,
+    start: int = 0,
+    end: int = 0,
+    uncapped_counts: list[int] | None = None,
 ) -> prediction.GeneWithMotifs:
     """Create a test gene with the given promoter motif IDs and counts."""
+    raw_counts = counts if uncapped_counts is None else uncapped_counts
     gene = Mock(
         spec=prediction.GeneWithMotifs,
         motif_ids=np.array(motif_ids, dtype=np.int64),
         capped_motif_counts=np.array(counts, dtype=np.int64),
+        uncapped_motif_counts=np.array(raw_counts, dtype=np.int64),
         is_anchor=is_anchor,
+        start=start,
+        end=end,
     )
     gene.name = name
     return gene
@@ -391,3 +398,122 @@ class TestFindEnrichedMotifs(unittest.TestCase):
         g0 = result["G0"]
         assert g0 is not None
         assert (g0.motif_id, g0.first_gene_offset, g0.gene_count) == (0, 0, 3)
+
+
+class TestBuildReport(unittest.TestCase):
+    """Test boundary report filtering and prediction assembly."""
+
+    def test_empty_and_all_none(self) -> None:
+        """Return no predictions when there are no motifs or all motifs are None."""
+        genes = {
+            "G0": gene_with_promoter_counts([0], [1], name="G0", start=10, end=50),
+            "G1": gene_with_promoter_counts([0], [1], name="G1", start=60, end=100),
+        }
+
+        empty = prediction.build_report("contig1", genes, {})
+        assert empty.contig == "contig1"
+        assert not empty.predictions
+
+        all_none = prediction.build_report("contig1", genes, {"G0": None, "G1": None})
+        assert all_none.contig == "contig1"
+        assert not all_none.predictions
+
+    def test_min_llr_threshold(self) -> None:
+        """Exclude motifs below min_llr and keep motifs at or above min_llr."""
+        motif_id = 6 * config.spacers + 5  # ACG-N5-CGT
+        genes = {
+            "G0": gene_with_promoter_counts([motif_id], [1], name="G0", start=10, end=50),
+            "G1": gene_with_promoter_counts([motif_id], [2], name="G1", start=60, end=120),
+            "G2": gene_with_promoter_counts([motif_id], [1], name="G2", start=130, end=200),
+        }
+        enriched: dict[str, prediction.EnrichedMotif | None] = {
+            "G0": prediction.EnrichedMotif(
+                anchor_id="G0", motif_id=motif_id, llr=9.9,
+                mode=prediction.SelectionMode.ANCHOR, first_gene_offset=0, gene_count=2,
+            ),
+            "G1": prediction.EnrichedMotif(
+                anchor_id="G1", motif_id=motif_id, llr=10.0,
+                mode=prediction.SelectionMode.ANCHOR, first_gene_offset=0, gene_count=2,
+            ),
+            "G2": prediction.EnrichedMotif(
+                anchor_id="G2", motif_id=motif_id, llr=15.0,
+                mode=prediction.SelectionMode.ANCHOR, first_gene_offset=-1, gene_count=2,
+            ),
+        }
+
+        below_only = prediction.build_report(
+            "contig1", genes, {"G0": enriched["G0"]}, min_llr=10.0
+        )
+        assert not below_only.predictions
+
+        result = prediction.build_report("contig1", genes, enriched, min_llr=10.0)
+        assert [pred.anchor_id for pred in result.predictions] == ["G1", "G2"]
+
+    def test_mixed_motifs_and_types(self) -> None:
+        """Build predictions across motif types while skipping None and low-LLR entries."""
+        inverted_id = 6 * config.spacers + 5  # ACG-N5-CGT
+        direct_id = config.direct_motif_id_start + 6 * config.spacers + 5  # ACG-N5-ACG
+        linear_id = config.linear_motif_id_start  # AAAAAA
+        genes = {
+            "G0": gene_with_promoter_counts(
+                [inverted_id], [3], name="G0", start=100, end=200, uncapped_counts=[5]
+            ),
+            "G1": gene_with_promoter_counts([], [], name="G1", start=250, end=350),
+            "G2": gene_with_promoter_counts(
+                [inverted_id, direct_id], [2, 1], name="G2", start=400, end=500
+            ),
+            "G3": gene_with_promoter_counts(
+                [direct_id, linear_id], [3, 3], name="G3", start=550, end=650,
+                uncapped_counts=[3, 4],
+            ),
+            "G4": gene_with_promoter_counts([linear_id], [2], name="G4", start=700, end=800),
+        }
+        enriched: dict[str, prediction.EnrichedMotif | None] = {
+            "G0": None,
+            "G1": prediction.EnrichedMotif(
+                anchor_id="G1", motif_id=inverted_id, llr=5.0,
+                mode=prediction.SelectionMode.ADJACENT, first_gene_offset=-1, gene_count=3,
+            ),
+            "G2": prediction.EnrichedMotif(
+                anchor_id="G2", motif_id=inverted_id, llr=20.0,
+                mode=prediction.SelectionMode.ANCHOR, first_gene_offset=-2, gene_count=3,
+            ),
+            "G3": prediction.EnrichedMotif(
+                anchor_id="G3", motif_id=direct_id, llr=21.0,
+                mode=prediction.SelectionMode.ANCHOR, first_gene_offset=-1, gene_count=2,
+            ),
+            "G4": prediction.EnrichedMotif(
+                anchor_id="G4", motif_id=linear_id, llr=22.0,
+                mode=prediction.SelectionMode.ANCHOR, first_gene_offset=-1, gene_count=2,
+            ),
+        }
+
+        result = prediction.build_report("contig1", genes, enriched, min_llr=18.5)
+
+        assert result.contig == "contig1"
+        assert result.predictions == [
+            prediction.BoundaryPrediction(
+                anchor_id="G2",
+                start=100,
+                end=500,
+                motif_type="inverted",
+                motif_string_dna="ACG-N5-CGT",
+                motif_counts={"G0": 5, "G1": 0, "G2": 2},
+            ),
+            prediction.BoundaryPrediction(
+                anchor_id="G3",
+                start=400,
+                end=650,
+                motif_type="direct",
+                motif_string_dna="ACG-N5-ACG",
+                motif_counts={"G2": 1, "G3": 3},
+            ),
+            prediction.BoundaryPrediction(
+                anchor_id="G4",
+                start=550,
+                end=800,
+                motif_type="linear",
+                motif_string_dna="AAAAAA",
+                motif_counts={"G3": 4, "G4": 2},
+            ),
+        ]
