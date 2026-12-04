@@ -20,12 +20,9 @@ from antismash.modules.ripps.types import ALL_RIPPS
 NO_PREDICTION_YET = frozenset({
     "RaS-RiPP",
     "archaeal-RiPP",
-    "atropopeptide",
     "bottromycin",
     "crocagin",
-    "cyanobactin",
     "cyclic-lactone-autoinducer",
-    "darobactin",
     "epipeptide",
     "fungal-RiPP",
     "glycocin",
@@ -38,7 +35,6 @@ NO_PREDICTION_YET = frozenset({
     "redox-cofactor",
     "spliceotide",
     "thioamitides",
-    "triceptide",
 })
 
 NOT_APPLICCABLE = frozenset({
