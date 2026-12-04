@@ -157,6 +157,9 @@ def check_prereqs(options: ConfigType) -> list[str]:
         if binary_name not in options.executables:
             problems.append(f"Failed to locate file: {binary_name!r}")
 
+    if "mounted_at_runtime" in options.database_dir:
+        return problems
+
     try:
         available = False
         if get_dataset(options.genefunctions_mite_version):
