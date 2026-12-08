@@ -56,7 +56,7 @@ class DummyCDS(CDSFeature):
                          locus_tag=locus_tag)
         assert self.get_accession() == locus_tag, self.get_accession()
 
-    # bypass translation checks for these artifical CDSs
+    # bypass translation checks for these artificial CDSs
     @property
     def translation(self):
         return self._translation

@@ -43,7 +43,7 @@ class TestConfig(unittest.TestCase):
         assert config.taxon == 'fungi'
 
     def test_namespace_initialisation(self):
-        # test intialisation from namespace
+        # test initialisation from namespace
         namespace = Namespace()
         namespace.taxon = 'fungi'
         config = update_config(namespace)

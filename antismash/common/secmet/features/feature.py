@@ -158,7 +158,7 @@ class Feature:
             quals["note"] = sorted(notes)
         if self.created_by_antismash:
             quals["tool"] = [get_tool_name()]
-        # adjust location back if neccessary
+        # adjust location back if necessary
         if self._original_codon_start is not None:
             start = self._original_codon_start + 1
             quals["codon_start"] = [str(start)]

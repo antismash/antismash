@@ -1101,7 +1101,7 @@ def offset_location(location: Location, offset: int, *, wrap_point: int = None) 
 
 
 def remove_redundant_exons(location: Location) -> Location:
-    """ Generates a new location that with redudant exons removed.
+    """ Generates a new location that with redundant exons removed.
         Redundant exons are those that cover a location already covered by a larger exon.
 
         Arguments:

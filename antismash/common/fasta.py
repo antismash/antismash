@@ -69,7 +69,7 @@ def build_fasta(mapping: dict[str, str]) -> Iterator[str]:
 def write_fasta(names: List[str], seqs: List[str], filename: str) -> None:
     """ Writes name/sequence pairs to file in FASTA format
 
-        Argumnets:
+        Arguments:
             names: a list of sequence identifiers
             seqs: a list of sequences as strings
             filename: the filename to write the FASTA formatted data to

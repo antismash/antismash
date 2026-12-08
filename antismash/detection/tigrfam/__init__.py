@@ -1,7 +1,7 @@
 # License: GNU Affero General Public License v3 or later
 # A copy of GNU AGPL v3 should have been included in this software package in LICENSE.txt.
 
-""" TIGRFam anotation for only clusters """
+""" TIGRFam annotation for only clusters """
 
 import logging
 import os
@@ -16,7 +16,7 @@ from antismash.detection import DetectionStage
 from .tigr_results import TIGRFamResults
 
 NAME = "tigrfam"
-SHORT_DESCRIPTION = "Cluster TIGRFam anotation"
+SHORT_DESCRIPTION = "TIGRFam annotation within regions"
 DETECTION_STAGE = DetectionStage.PER_AREA
 
 MIN_SCORE = 0.
@@ -75,7 +75,7 @@ def regenerate_previous_results(previous: Dict[str, Any], record: Record,
     if not results:
         return None
     if results.score > MIN_SCORE or results.evalue < MAX_EVALUE:
-        # new values too lenient, discard resuts
+        # new values too lenient, discard results
         return None
     return results.refilter(MAX_EVALUE, MIN_SCORE)
 

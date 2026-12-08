@@ -66,7 +66,12 @@ def _filter_genes(genes_found: Iterable[ProdigalGene], record: Record) -> Iterab
 
 
 def run_prodigal(record: Record, use_record_id: bool = False) -> None:
-    """ Run progidal to annotate prokaryotic sequences
+    """ Run prodigal to annotate prokaryotic sequences.
+
+        Arguments:
+            record: the record in which to find genes
+            use_record_id: whether to use the record identifier as a locus tag prefix
+                           instead of the default "ctgN"
     """
 
     if len(record) > MAX_SEQUENCE_LENGTH:

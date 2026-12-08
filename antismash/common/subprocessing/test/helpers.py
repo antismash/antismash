@@ -8,7 +8,7 @@ from antismash.common import subprocessing
 
 
 class DummyConfig:
-    """ A dummy object to mimc the Config object, complete with executables """
+    """ A dummy object to mimic the Config object, complete with executables """
     class DummyExecutables:
         def __init__(self, paths: dict[str, str]):
             for key, value in paths.items():

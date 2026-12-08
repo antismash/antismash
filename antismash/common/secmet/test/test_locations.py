@@ -216,7 +216,7 @@ class TestConnectLocations(unittest.TestCase):
             self.func([location])
 
     def test_contained(self):
-        # if one of the ocations is contained by a cross-origin location, it shouldn't break
+        # if one of the locations is contained by a cross-origin location, it shouldn't break
         expected = CompoundLocation([FeatureLocation(760, 766, 1), FeatureLocation(0, 90, 1)])
         result = self.func([expected, expected.parts[1]], wrap_point=766)
         assert result == expected

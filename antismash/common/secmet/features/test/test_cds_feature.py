@@ -197,7 +197,8 @@ class TestCDSBiopythonConversion(unittest.TestCase):
             bio.location = location
             with self.assertRaisesRegex(ValueError, "compound locations with mixed strands"):
                 CDSFeature.from_biopython(bio)
-        # compound locations starting with an invalid strand will be treated as per a non-compound wtih a bad strand
+        # compound locations starting with an invalid strand will be treated as
+        # per a non-compound with a bad strand
 
     def test_translation_outside_record(self):
         rec = DummyRecord(seq="A" * 10)

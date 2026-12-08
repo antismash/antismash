@@ -115,7 +115,7 @@ class GffParserTest(TestCase):
         # explicitly circular
         feature.qualifiers = explicit_circular
         assert gff_parser.any_have_circularity([feature, dummy])
-        # explicity linear
+        # explicitly linear
         feature.qualifiers = explicit_linear
         assert not gff_parser.any_have_circularity([dummy, feature])
 

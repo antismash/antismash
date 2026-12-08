@@ -278,7 +278,7 @@ class Ruleset:
                    dynamic_profiles: dict[str, DynamicProfile] = None,
                    multipliers: Multipliers = None,
                    ) -> "Ruleset":
-        """ Generates an instance directly from files of signatures, equivalance groups,
+        """ Generates an instance directly from files of signatures, equivalence groups,
             and rules
 
             Arguments:
@@ -503,7 +503,7 @@ def find_protoclusters(record: Record, cds_by_cluster_type: Dict[str, Set[str]],
             cds_by_cluster_type: a dictionary mapping rule name to
                                  a set of CDS names that matched that rule
             rules_by_name: a dictionary mapping rule names to DetectionRule instances
-            results_by_id: a dictinoary mapping CDS name to a list of profile hits for that CDS
+            results_by_id: a dictionary mapping CDS name to a list of profile hits for that CDS
             cds_domains_by_cluster: a mapping of CDS ID to
                     a mapping of cluster type string to
                         a set of domains used to determine the cluster

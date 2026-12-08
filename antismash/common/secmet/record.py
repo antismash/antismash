@@ -4,8 +4,8 @@
 """ Implements a more readable and efficient version of biopython's SeqRecord.
 
     Most attributes are wrapped, with the record features being secmet features
-    and accessible and already paritioned so accessing specific types of feature
-    is more efficient.
+    and accessible and already partitioned for more efficent access to
+    specific types of feature.
 
     Does not, and will not, subclass SeqRecord to avoid mixing code types.
 """
