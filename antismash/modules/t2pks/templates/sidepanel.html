@@ -44,7 +44,7 @@
 	</dl>
 	<dl class="prediction-text">
 		{% for cds, predictions in prediction.cds_predictions.items() | sort %}
-		<dt><strong>{{ cds }}</strong></dt>
+		<dt><strong>{{ cds_selector_span(cds) }}</strong></dt>
 			{% for pred in predictions %}
 			<dd>
 				{{pred.ptype}}
