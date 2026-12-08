@@ -1,3 +1,5 @@
+{% set ns = namespace(product_nr=0) %}
+
 <div class="terpene-details">
     <div class="heading">
       <span>Detailed terpene predictions</span> {{ help_tooltip(tooltip, "terpene-body") }}
@@ -28,6 +30,7 @@
               </thead>
               <tbody>
                 {% for product in prediction.products %}
+                {% set ns.product_nr = ns.product_nr + 1 %}
                 <tr>
                   <td>{{ product.biosynthetic_class }}</td>
                   <td>
@@ -48,7 +51,7 @@
                   </td>
                   <td>
                   {% if product.smiles %}
-                      {% set id = "terpene-" ~ region.anchor_id ~ "-product" ~ loop.index %}
+                      {% set id = "terpene-" ~ region.anchor_id ~ "-product" ~ ns.product_nr %}
                       {{ show_compound(id, product.smiles) }}
                       {% if not product.single_compound %}
                         <div class="structure-caption">Intermediate carbocation</div>
