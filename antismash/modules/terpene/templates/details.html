@@ -48,7 +48,7 @@
                   </td>
                   <td>
                   {% if product.smiles %}
-                      {% set id = "terpene-cluster" ~ cluster.get_protocluster_number() ~ "-product" ~ loop.index %}
+                      {% set id = "terpene-" ~ region.anchor_id ~ "-product" ~ loop.index %}
                       {{ show_compound(id, product.smiles) }}
                       {% if not product.single_compound %}
                         <div class="structure-caption">Intermediate carbocation</div>

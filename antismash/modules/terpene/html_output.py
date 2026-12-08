@@ -193,7 +193,8 @@ def generate_html(region_layer: RegionLayer, results: TerpeneResults,
         preds_by_cluster=preds_by_cluster, tooltip=details_tooltip,
         get_domain_description=get_domain_description,
         format_subtype=format_subtype, format_reactions=format_reactions,
-        format_domain_types=format_domain_types, format_motifs=format_motifs)
+        format_domain_types=format_domain_types, format_motifs=format_motifs,
+        region=region_layer)
     html.add_detail_section("Terpene", details, class_name="terpene")
 
     sidepanel_tooltip = "Glossary showing acronyms and their full names."
