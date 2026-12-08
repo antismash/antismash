@@ -77,7 +77,7 @@ def execute(commands: List[str], stdin: Optional[str] = None, stdout: Union[int,
             timeout: if provided, the child process will be terminated after
                      this many seconds
             environment_overrides: if given, the specified environment variables
-                                   will be overriden with the supplied values
+                                   will be overridden with the supplied values
 
         Returns:
             a RunResult object containing any piped output

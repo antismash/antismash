@@ -618,7 +618,7 @@ def generate_unique_id(prefix: str, existing_ids: Set[str], start: int = 0,
             existing_ids: The current identifiers to avoid collision with.
             start: An integer to start counting at (default: 0)
             max_length: The maximum length allowed for the identifier,
-                        values less than 1 are considerd to be no limit.
+                        values less than 1 are considered to be no limit.
 
         Returns:
             A tuple of the identifier generated and the value of the counter

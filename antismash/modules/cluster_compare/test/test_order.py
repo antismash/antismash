@@ -99,7 +99,7 @@ class TestSegmentScoring(unittest.TestCase):
 
     def test_scaling(self):
         # numbers here are arbitrary, the point is to ensure that
-        # a tiny continguous chunk of large number of genes is worth less than
+        # a tiny contiguous chunk of large number of genes is worth less than
         # a split chunk of a small number of genes
         tiny_contiguous = score([[(1, 2, True), (2, 3, True)]], 50, 50)
         intermediate = score([[(1, 2, True), (2, 3, True), (4, 5, True)]], 30, 30)

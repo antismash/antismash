@@ -534,7 +534,7 @@ class RuleParserTest(unittest.TestCase):
         with self.assertRaises(rule_parser.RuleSyntaxError):
             self.parse(format_as_rule("A", 10, 20, "minscore(e -1)"))
 
-        # missing identifer
+        # missing identifier
         with self.assertRaises(rule_parser.RuleSyntaxError):
             self.parse(format_as_rule("A", 10, 20, "minscore(5)"))
         with self.assertRaises(rule_parser.RuleSyntaxError):

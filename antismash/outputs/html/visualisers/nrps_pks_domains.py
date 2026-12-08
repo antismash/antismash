@@ -151,10 +151,10 @@ def _get_domain_class(abbreviation: str, domain_name: str) -> str:
 
 
 def get_css_class_and_abbreviation(domain_name: str) -> tuple[str, str]:
-    """ Convert a full domain name to a pair of CSS class and abbrevation """
-    abbrevation = _get_domain_abbreviation(domain_name)
-    css_class = _get_domain_class(abbrevation, domain_name)
-    return css_class, abbrevation
+    """ Convert a full domain name to a pair of CSS class and abbreviation """
+    abbreviation = _get_domain_abbreviation(domain_name)
+    css_class = _get_domain_class(abbreviation, domain_name)
+    return css_class, abbreviation
 
 
 def _build_paras_link(cds: CDSFeature, domain: NRPSPKSQualifier.Domain, signature: str) -> str:
@@ -171,7 +171,7 @@ def _build_paras_link(cds: CDSFeature, domain: NRPSPKSQualifier.Domain, signatur
 def _parse_domain(domain: NRPSPKSQualifier.Domain,
                   feature: CDSFeature, signature: str = "",
                   ) -> JSONDomain:
-    """ Convert a NRPS/PKS domain string to a dict useable by json.dumps
+    """ Convert a NRPS/PKS domain string to a JSON-friendly dict
 
         Arguments:
             domain: the NRPSPKSQualifier.Domain in question
@@ -212,7 +212,7 @@ def _parse_domain(domain: NRPSPKSQualifier.Domain,
 
 def _build_module_js(module: Module, cds: CDSFeature, match_ids: dict[tuple[str, ...], str],
                      match_gen: Iterator[str]) -> JSONModule:
-    """ Builds and returns a JSONModule isntance to match the given module """
+    """ Builds and returns a JSONModule instance to match the given module """
     monomer = ""
     if module.monomers:
         monomer = module.monomers[0][1]

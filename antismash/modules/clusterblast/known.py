@@ -59,7 +59,7 @@ def check_known_prereqs(options: ConfigType) -> List[str]:
             options: antismash Config
 
         Returns:
-            a list of error messages, one for each failing prequisite check
+            a list of error messages, one for each failing prerequisite check
     """
     failure_messages = []
     for binary_name in ['blastp', 'makeblastdb', 'diamond']:

@@ -30,7 +30,7 @@ from antismash.config import ConfigType, get_config
 @dataclass
 class ComparippsonDatabase:
     """ Contains the vital information for a database, along with helper functions
-        for generating output ina  the way the database specifies.
+        for generating output in the way the database specifies.
 
         The database metadata is cached once first accessed, as it is expected that
         the same database will be used by multiple RiPP modules. This cache can
@@ -140,7 +140,7 @@ _DATABASES: List[ComparippsonDatabase] = []
 
 def get_databases(options: ConfigType) -> List[ComparippsonDatabase]:
     """ Returns all databases found in the database directory. The results are
-        cached, so modifiying the directory and calling the function again will
+        cached, so modifying the directory and calling the function again will
         not update results.
 
         Arguments:

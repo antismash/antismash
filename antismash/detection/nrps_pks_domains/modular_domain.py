@@ -37,7 +37,7 @@ class ModularDomain(AntismashDomain):
     @property
     def domain_subtype(self) -> Optional[str]:
         """ The primary subtype of the domain, if any.
-            Primarily exists for backwards compatability.
+            Primarily exists for backwards compatibility.
         """
         if self.subtypes:
             return self.subtypes[0]

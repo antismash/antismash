@@ -132,7 +132,7 @@ def regenerate_previous_results(results: Dict[str, Any], record: Record,
 
 def run_on_record(record: Record, previous_results: Optional[SideloadedResults],
                   options: ConfigType) -> Optional[DetectionResults]:
-    """ Finds the external annoations for the given record """
+    """ Finds the external annotations for the given record """
 
     if previous_results:
         return previous_results

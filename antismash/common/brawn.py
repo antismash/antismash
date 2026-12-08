@@ -68,7 +68,7 @@ def ensure_alignment_cached(fasta_path: str, cache_dir: str) -> Alignment:
             cache_dir: the directory to store the cache file
 
         Returns:
-            the revelant brawn alignment instance
+            the relevant brawn alignment instance
 
     """
     if not os.path.exists(fasta_path):

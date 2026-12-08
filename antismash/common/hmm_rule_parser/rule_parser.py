@@ -60,13 +60,13 @@ to which the current rule is considered inferior to. If an inferior rule does
 not cover more than one or more of its superiors, then it will be discarded.
 Duplicate ids in the list will cause an error.
 
-Simple replacment aliases can be defined and used like so
+Simple replacement aliases can be defined and used like so
 DEFINE label AS conditions
 ...
 CONDITIONS a and conditions() or minimum(2, conditions)
 
 These replacements are made prior to validating a rule, so while a partial
-construct could be made to include only one parenthess of a pair, as an example,
+construct could be made to include only one parenthesis of a pair, as an example,
 this kind of awkward construct is not recommended as it decreases the
 readability of a rule.
 
@@ -561,7 +561,7 @@ class Conditions:
         return f"{self.hits}*({prefix}{' '.join(sub.get_hit_string() for sub in self.sub_conditions)})"
 
     def contains_positive_condition(self) -> bool:
-        """ Returns True if at least one non-negated subcondition is satisified """
+        """ Returns True if at least one non-negated subcondition is satisfied """
         # don't bother checking subs if this itself is negated
         if self.negated:
             return False
@@ -585,7 +585,7 @@ class AndCondition(Conditions):
     """ Represents any number of chained AND operators.
 
         AndConditions can't be negated, as that is based on their operands, e.g.
-        'a not and b' is bad sytax and 'not (a and b)' is negating the parent
+        'a not and b' is bad syntax and 'not (a and b)' is negating the parent
         conditions group 'not (...)'.
         'a and not b' is fine, but again negating the operand and not the and.
         """
@@ -713,7 +713,7 @@ class CDSCondition(Conditions):
         # so we force local_only to True
         satisfied_internally = super().are_subconditions_satisfied(details.just_cds(details.cds),
                                                                    local_only=True)
-        # start with the current cds (and end if local_only or satisifed)
+        # start with the current cds (and end if local_only or satisfied)
         if local_only or satisfied_internally:
             return ConditionMet(xor(self.negated, satisfied_internally.met), satisfied_internally)
 

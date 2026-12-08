@@ -780,7 +780,7 @@ def run_antismash(sequence_file: Optional[str], options: ConfigType) -> int:
             options: command line options
 
         Returns:
-            0 if requested operations completed succesfully, otherwise 1
+            0 if requested operations completed successfully, otherwise 1
             Exceptions may also be raised
     """
 

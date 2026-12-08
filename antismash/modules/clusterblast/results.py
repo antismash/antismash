@@ -154,7 +154,7 @@ class RegionResult:
                 record: the record used to create the data
                 reference_proteins: a dict mapping protein name to Protein,
                                     used instead of duplicated storing of
-                                    many Protiens
+                                    many Proteins
 
             Returns:
                 a dict containing the object data in basic types

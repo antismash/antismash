@@ -65,7 +65,7 @@ class Protocluster(CDSCollection, CoredCollectionMixin):
         return f"Protocluster({self.location}, product={self.product})"
 
     def get_protocluster_number(self) -> int:
-        """ Returns the protoclusters's numeric ID, only guaranteed to be consistent
+        """ Returns the protocluster's numeric ID, only guaranteed to be consistent
             when the same protoclusters are defined in the parent record
         """
         if not self._parent_record:

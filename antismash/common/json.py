@@ -43,7 +43,7 @@ JSONCompatible: TypeAlias = Union[
 ]
 
 
-def _base_convertor(obj: Any) -> Any:
+def _base_converter(obj: Any) -> Any:
     # handles any conversion methods for classes that aren't default types or dataclasses
     if isinstance(obj, Seq):
         return str(obj)
@@ -65,7 +65,7 @@ def _convert_std_to_orson(*, sort_keys: bool = False, option: int = 0, indent: b
     return option
 
 
-def dump(obj: Any, handle: IO, *, default: Callable[[Any], Any] = _base_convertor, indent: bool = False,
+def dump(obj: Any, handle: IO, *, default: Callable[[Any], Any] = _base_converter, indent: bool = False,
          sort_keys: bool = False, option: int = 0,
          ) -> None:
     """ Converts the given object to JSON and writes the resulting string to the given file handle
@@ -73,7 +73,7 @@ def dump(obj: Any, handle: IO, *, default: Callable[[Any], Any] = _base_converto
         Arguments:
             obj: the object to convert
             handle: the file object to write to
-            default: an optional override of the usual class convertor handler for non-standard types
+            default: an optional override of the usual class converter handler for non-standard types
             indent: a boolean indicating whether to use indents in the string conversion (always 2 spaces if used)
             sort_keys: whether the child attributes should be sorted by key
             option: an orjson option value (see orjson documentation for possible values)
@@ -85,14 +85,14 @@ def dump(obj: Any, handle: IO, *, default: Callable[[Any], Any] = _base_converto
     handle.write(dumps(obj, default=default, option=option))
 
 
-def dumps(obj: Any, *, default: Callable[[Any], Any] = _base_convertor, indent: bool = False,
+def dumps(obj: Any, *, default: Callable[[Any], Any] = _base_converter, indent: bool = False,
           sort_keys: bool = False, option: int = 0,
           ) -> str:
     """ Converts the given object to a JSON string
 
         Arguments:
             obj: the object to convert
-            default: an optional override of the usual class convertor handler for non-standard types
+            default: an optional override of the usual class converter handler for non-standard types
             indent: a boolean indicating whether to use indents in the string conversion (always 2 spaces if used)
             sort_keys: whether the child attributes should be sorted by key
             option: an orjson option value (see orjson documentation for possible values)

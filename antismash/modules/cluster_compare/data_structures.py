@@ -52,7 +52,7 @@ class DBConfig:
     @classmethod
     def from_json(cls, data: Dict[str, Any], database_dir: str) -> "DBConfig":
         """ Reconstructs a DBConfig instance from a JSON representation.
-            Requires the current config database directory to handle replacments.
+            Requires the current config database directory to handle replacements.
         """
         data["mode"] = Mode.from_string(data["mode"])
         data["path"] = data["path"].replace("$datadir", database_dir)
@@ -61,7 +61,7 @@ class DBConfig:
     @classmethod
     def from_file(cls, filename: str, database_dir: str) -> "DBConfig":
         """ Constructs a DBConfig instance from a file containing JSON.
-            Requires the current config database directory to handle replacments.
+            Requires the current config database directory to handle replacements.
         """
         with open(filename, encoding="utf-8") as handle:
             raw = json.load(handle)
