@@ -233,7 +233,6 @@ def present_and_checksum_matches(filename: str, sha256sum: str) -> bool:
     if os.path.exists(filename):
         print(f"Creating checksum of {os.path.basename(filename)}")
         csum = checksum(filename)
-        print(filename, sha256sum, csum)
         if csum == sha256sum:
             return True
     return False
