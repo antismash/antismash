@@ -140,10 +140,9 @@ class TestMultiDBResults(unittest.TestCase):
             assert aliased not in self.results.by_query
             aliased_html = self.results.get_html_for_query(aliased)
             actual_html = self.results.get_html_for_query(actual)
-            # they should be different, because the requested name is used
-            assert aliased_html != actual_html
-            # but if that's replaced, they should be identical
-            assert aliased_html.replace(aliased, actual) == actual_html
+            # the query name isn't shown, so both should be identical
+            assert aliased_html == actual_html
+            assert aliased not in aliased_html
 
     def test_colour_subset(self):
         # S -> dha, T -> dhb
@@ -214,6 +213,13 @@ class TestMultiDBResults(unittest.TestCase):
         html = self.results.get_html_for_query("first")
         assert "(of 12)" in html
         assert "(of 5)" not in html
+
+    def test_heading_label(self):
+        html = self.results.get_html_for_query("first")
+        assert "matches</h4>" in html
+        assert "first" not in html
+        html = self.results.get_html_for_query("first", label="core 2")
+        assert "matches for core 2</h4>" in html
 
     def test_empty(self):
         results = analysis.MultiDBResults([], {})

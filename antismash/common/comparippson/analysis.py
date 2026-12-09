@@ -91,6 +91,7 @@ class MultiDBResults(JsonConvertible):
         name: str,
         colour_subset: str | None = None,
         class_mapping: dict[str, str] | None = None,
+        label: str | None = None,
     ) -> Markup:
         """ Generates the relevant HTML for the given query
 
@@ -101,6 +102,8 @@ class MultiDBResults(JsonConvertible):
                 class_mapping: an optional dictionary mapping residues to CSS class names.
                                The keys moonlight as interchangeable residues for the near-match
                                highlighting.
+                label: an optional label to distinguish the query in the heading,
+                       e.g. "core 2", only needed when a location has multiple queries
 
             Returns:
                 a Markup instance with the constructed HTML
@@ -109,10 +112,6 @@ class MultiDBResults(JsonConvertible):
         class_mapping = _get_class_mapping(colour_subset, class_mapping)
 
         query = self.aliases.get(name, name)
-        display_name = name
-        if self.aliases.get(query):
-            display_name = f"{name} and others with a shared core"
-
         if query not in self.by_query:
             return Markup("")
 
@@ -144,7 +143,7 @@ class MultiDBResults(JsonConvertible):
             # pylint:disable=cell-var-from-loop
             groups.sort(key=lambda g: (-g[0].similarity, -len(hits), db.build_identifier_for_hit(g[0])))
             chunks.append(template.render(class_mapping=class_mapping,
-                                          name=display_name, db=db, groups=groups))
+                                          label=label, db=db, groups=groups))
             # pylint:enable=cell-var-from-loop
         return Markup("".join(chunks))
 
