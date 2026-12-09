@@ -22,6 +22,7 @@ from antismash.common.comparippson.data_structures import (
 from antismash.common.html_renderer import RIPP_CLASSES
 
 
+
 def create_dummy_db(name="some name", version="7.4", url="http://nowhere/@accession@",
                     id_format="@accession@", description_format="some @description@",
                     fields=None, cache=None):
@@ -140,10 +141,9 @@ class TestMultiDBResults(unittest.TestCase):
             assert aliased not in self.results.by_query
             aliased_html = self.results.get_html_for_query(aliased)
             actual_html = self.results.get_html_for_query(actual)
-            # they should be different, because the requested name is used
-            assert aliased_html != actual_html
-            # but if that's replaced, they should be identical
-            assert aliased_html.replace(aliased, actual) == actual_html
+            # the query name isn't shown, so both should be identical
+            assert aliased_html == actual_html
+            assert aliased not in aliased_html
 
     def test_colour_subset(self):
         # S -> dha, T -> dhb

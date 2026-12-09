@@ -112,10 +112,6 @@ class MultiDBResults(JsonConvertible):
         class_mapping = _get_class_mapping(colour_subset, class_mapping)
 
         query = self.aliases.get(name, name)
-        display_name = name
-        if self.aliases.get(query):
-            display_name = f"{name} and others with a shared core"
-
         if query not in self.by_query:
             return Markup("")
 
