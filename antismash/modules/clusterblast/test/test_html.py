@@ -26,8 +26,8 @@ class TestHTMLReuse(unittest.TestCase):
         self.record = RecordLayer(DummyRecord(features=[region]), results=None, options=self.options)
         self.region = RegionLayer(self.record, region)
 
-        self.results = Mock(spec=["general", "knowncluster", "subcluster"],
-                            general=None, knowncluster=None, subcluster=None)
+        self.results = Mock(spec=["general", "knowncluster"],
+                            general=None, knowncluster=None)
 
     def tearDown(self):
         destroy_config()
@@ -56,23 +56,15 @@ class TestHTMLReuse(unittest.TestCase):
         assert len(sections.detail_sections) == 1
         assert sections.detail_sections[0].label == "KnownClusterBlast"
 
-    def test_sub(self):
-        self.results.subcluster = self.build_result()
-        sections = self.check()
-        assert len(sections.detail_sections) == 1
-        assert sections.detail_sections[0].label == "SubClusterBlast"
-
     def test_all(self):
         self.results.knowncluster = self.build_result()
         self.results.general = self.build_result()
-        self.results.subcluster = self.build_result()
         with patch.object(clusterblast.html_output, "is_good_enough", return_value=True):
-            sections = self.check(expected_call_count=3)
-        assert len(sections.detail_sections) == 3
+            sections = self.check(expected_call_count=2)
+        assert len(sections.detail_sections) == 2
         assert {section.label for section in sections.detail_sections} == {
             "ClusterBlast",
             "KnownClusterBlast",
-            "SubClusterBlast",
         }
 
 

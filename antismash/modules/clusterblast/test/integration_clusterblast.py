@@ -16,7 +16,7 @@ from antismash.common.test import helpers
 from antismash.common.subprocessing.diamond import run_diamond_version
 from antismash.config import build_config, destroy_config, update_config
 from antismash.modules import clusterblast
-from antismash.modules.clusterblast import core, known, sub
+from antismash.modules.clusterblast import core, known
 from antismash.outputs import html
 
 
@@ -90,7 +90,6 @@ class GeneralIntegrationTest(Base):
         assert results.general
         assert results.general.search_type == "clusterblast"
         assert results.knowncluster is None
-        assert results.subcluster is None
         return results.general, results
 
     def test_nisin(self):
@@ -158,7 +157,6 @@ class KnownIntegrationTest(Base):
         assert results.general is None
         assert results.knowncluster
         assert results.knowncluster.search_type == "knownclusterblast"
-        assert results.subcluster is None
         return results.knowncluster, results
 
     def test_nisin(self):
@@ -233,28 +231,6 @@ class KnownIntegrationTest(Base):
             assert len(ref_cluster.proteins) == 1
 
 
-class SubIntegrationTest(Base):
-    def setUp(self):
-        super().setUp()
-        sub.prepare_sub_data()
-
-    def get_args(self, _extra_modules=None):
-        return ["--cb-subcluster"] + super().get_args(extra_modules=[html])
-
-    def get_results(self, results):
-        assert isinstance(results, ModuleResults)
-        assert results.general is None
-        assert results.knowncluster is None
-        assert results.subcluster
-        assert results.subcluster.search_type == "subclusterblast"
-        return results.subcluster, results
-
-    def test_nisin(self):
-        self.check_nisin(0)
-
-    def test_balhymicin(self):
-        self.check_balhymicin(21)
-
 
 class TestDatabaseValidity(unittest.TestCase):
     def setUp(self):
@@ -282,6 +258,3 @@ class TestDatabaseValidity(unittest.TestCase):
 
     def test_known(self):
         self._check_proteins_match_clusters(known._get_data_dir(self.config))
-
-    def test_sub(self):
-        self._check_proteins_match_clusters(sub.SUB_DATA)
