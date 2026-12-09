@@ -34,7 +34,6 @@ ASDB_URL = (
 MIBIG_URL = f"https://mibig.secondarymetabolites.org/go/{WILDCARD_TEMPLATE.format('accession')}"
 TITLE_GENERAL = "Similar clusters from the antiSMASH-database"
 TITLE_KNOWN = "Similar known clusters from MIBiG %s"
-TITLE_SUB = "Similar subclusters"
 
 # categories in MIBiG that don't directly match to antiSMASH categories
 MIBIG_CATEGORY_MAPPING = {
@@ -128,13 +127,6 @@ def generate_html(region_layer: RegionLayer, results: ClusterBlastResults,
         div = generate_div(region_layer, record_layer, options_layer, "knownclusterblast",
                            tooltip, references, title=title)
         html.add_detail_section("KnownClusterBlast", div, "knownclusterblast")
-
-    if results.subcluster:
-        tooltip = base_tooltip % "sub-cluster units"
-        references = [ref for ref, _ in results.subcluster.region_results[region.get_region_number() - 1].ranking]
-        div = generate_div(region_layer, record_layer, options_layer, "subclusterblast",
-                           tooltip, references, title=TITLE_SUB)
-        html.add_detail_section("SubClusterBlast", div, "subclusterblast")
 
     return html
 
@@ -391,7 +383,6 @@ class ClusterblastJSON(JSONBase):
         for name, url in [
             ("clusterblast", ASDB_URL),
             ("knownclusterblast", MIBIG_URL),
-            ("subclusterblast", ""),
         ]:
             self.references.append(ClusterblastVariantJSON(variant_name=name, url=url))
 
@@ -409,7 +400,7 @@ def generate_javascript_data(record: Record, region: Region, results: ClusterBla
     """
     data = ClusterblastJSON(QueryJSON.from_region(region))
 
-    variant_results = [results.general, results.knowncluster, results.subcluster]
+    variant_results = [results.general, results.knowncluster]
     for section_json, section in zip(data.references, variant_results):
         if not section:
             continue

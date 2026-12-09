@@ -26,7 +26,7 @@ class ReferenceCluster:
 
     def __post_init__(self) -> None:
         assert self.cluster_label.startswith("c")
-        if "-" not in self.cluster_label:  # no coordinates provided (e.g. subclusterblast)
+        if "-" not in self.cluster_label:  # no coordinates provided
             start = 0
             end = 0
         else:

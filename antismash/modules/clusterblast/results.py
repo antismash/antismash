@@ -89,8 +89,7 @@ class RegionResult:
         """
         record_prefix = (region.parent_record.original_id or region.parent_record.id).split(".", 1)[0]
         # remove self-hits
-        if prefix != "subclusterblast":
-            ranking = list(filter(lambda pair: pair[0].accession != record_prefix, ranking))
+        ranking = list(filter(lambda pair: pair[0].accession != record_prefix, ranking))
         self.region = region
         self.ranking = ranking[:get_result_limit()]  # [(ReferenceCluster, Score),...]
         self.total_hits = len(ranking)
@@ -281,15 +280,13 @@ class ClusterBlastResults(ModuleResults):
     def __init__(self, record_id: str) -> None:
         super().__init__(record_id)
         self.general: Optional[GeneralResults] = None
-        self.subcluster: Optional[GeneralResults] = None
         self.knowncluster: Optional[GeneralResults] = None
 
     def to_json(self) -> Dict[str, Any]:
-        assert self.general or self.subcluster or self.knowncluster
+        assert self.general or self.knowncluster
         result = {"schema_version": self.schema_version,
                   "record_id": self.record_id}
         for name, subresult in [("general", self.general),
-                                ("subcluster", self.subcluster),
                                 ("knowncluster", self.knowncluster)]:
             if subresult and subresult.region_results:
                 result[name] = subresult.to_json()
@@ -300,14 +297,14 @@ class ClusterBlastResults(ModuleResults):
         if json["schema_version"] != ClusterBlastResults.schema_version:
             raise ValueError(f"Incompatible results schema version, expected {ClusterBlastResults.schema_version}")
         results = ClusterBlastResults(json["record_id"])
-        for attr in ["general", "subcluster", "knowncluster"]:
+        for attr in ["general", "knowncluster"]:
             if attr in json:
                 logging.debug("Regenerating clusterblast subresults: %s", attr)
                 setattr(results, attr, GeneralResults.from_json(json[attr], record))
-        assert results.general or results.subcluster or results.knowncluster
+        assert results.general or results.knowncluster
         return results
 
     def add_to_record(self, record: Record) -> None:
-        for result in [self.general, self.subcluster, self.knowncluster]:
+        for result in [self.general, self.knowncluster]:
             if result is not None:
                 result.add_to_record(record)
