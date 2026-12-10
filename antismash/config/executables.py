@@ -22,10 +22,6 @@ _ALTERNATE_EXECUTABLE_NAMES = {
         "hmm2pfam",  # debian/ubuntu default
         "hmmpfam2",  # general
     ],
-    "fasttree": [
-        "fasttree",  # general
-        "FastTree",  # as per install from source instructions
-    ],
 }
 
 _NO_KNOWN_ALTS = ["hmmsearch", "hmmpress", "hmmscan",
