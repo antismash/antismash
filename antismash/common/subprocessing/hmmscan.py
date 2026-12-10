@@ -44,7 +44,7 @@ def run_hmmscan(target_hmmfile: str, query_sequence: str, opts: list[str] | None
         raise ValueError("Cannot run hmmscan on empty sequence")
 
     config = get_config()
-    command = [config.executables.hmmscan, "--cpu", str(config.cpus), "--nobias"]
+    command = [config.executables.hmmscan.path, "--cpu", str(config.cpus), "--nobias"]
 
     # Only run multithreaded when the binary supports it
     if " --cpu " not in run_hmmscan_help():
@@ -74,7 +74,7 @@ def run_hmmscan_help() -> str:
     if help_text:
         return help_text
 
-    hmmscan = get_config().executables.hmmscan
+    hmmscan = get_config().executables.hmmscan.path
     command = [
         hmmscan,
         "-h",
@@ -91,4 +91,6 @@ def run_hmmscan_help() -> str:
 def run_hmmscan_version() -> str:
     """ Get the version of the hmmscan """
     version_line = run_hmmscan_help().split('\n')[1]
-    return version_line.split()[2]
+    version = version_line.split()[2]
+    get_config().executables.hmmscan.update_version(version)
+    return version

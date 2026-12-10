@@ -172,7 +172,7 @@ def run_simple_blastp(database: ComparippsonDB, query_sequences: Dict[str, str],
             a dictionary mapping query name to a list of Hit objects
     """
     command = [
-        options.executables.blastp,
+        options.executables.blastp.path,
         "-num_threads", str(options.cpus),
         "-db", database.get_fasta_path(options),
         "-outfmt", Hit.BLAST_FORMAT,

@@ -17,13 +17,14 @@ def run_hmmpress(hmmfile: str) -> RunResult:
         Returns:
             a RunResult instance
     """
-    return execute([get_config().executables.hmmpress, "-f", hmmfile])
+    return execute([get_config().executables.hmmpress.path, "-f", hmmfile])
 
 
 def run_hmmpress_version() -> str:
     """ Get the version of the hmmpress """
 
-    hmmpress = get_config().executables.hmmpress
+    info = get_config().executables.hmmpress
+    hmmpress = info.path
     command = [
         hmmpress,
         "-h",
@@ -35,4 +36,6 @@ def run_hmmpress_version() -> str:
         raise RuntimeError(msg % hmmpress)
 
     version_line = help_text.split('\n')[1]
-    return version_line.split()[2]
+    version = version_line.split()[2]
+    info.update_version(version)
+    return version

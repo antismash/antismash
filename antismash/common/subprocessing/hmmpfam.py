@@ -25,7 +25,7 @@ def run_hmmpfam2(query_hmmfile: str, target_sequence: str, extra_args: list[str]
     """
     global _THREADING_SUPPORT  # pylint: disable=global-statement
     config = get_config()
-    command = [config.executables.hmmpfam2]
+    command = [config.executables.hmmpfam2.path]
 
     if extra_args:
         command.extend(extra_args)
@@ -77,7 +77,7 @@ def get_alignment_against_profile(sequence: str, db_path: str, profile_name: str
 
 def run_hmmpfam2_help() -> str:
     """ Get the help output of hmmpfam2 """
-    hmmpfam2 = get_config().executables.hmmpfam2
+    hmmpfam2 = get_config().executables.hmmpfam2.path
     command = [
         hmmpfam2,
         "-h",
@@ -93,4 +93,6 @@ def run_hmmpfam2_help() -> str:
 def run_hmmpfam2_version() -> str:
     """ Get the version of the hmmpfam2 binary """
     version_line = run_hmmpfam2_help().split('\n')[1]
-    return version_line.split()[1]
+    version = version_line.split()[1]
+    get_config().executables.hmmpfam2.update_version(version)
+    return version

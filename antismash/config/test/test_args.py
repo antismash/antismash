@@ -159,8 +159,8 @@ class TestExecutableArg(unittest.TestCase):
         options = self.core_parser.parse_args(["--executable-paths", "diamond=alt_diamond",
                                                "--executable-paths", "hmmscan=alt_hmmscan"])
         print(options.executables.__dict__)
-        assert options.executables.diamond == "/path/to/alt_diamond"
-        assert options.executables.hmmscan == "/path/to/alt_hmmscan"
+        assert options.executables.diamond.path == "/path/to/alt_diamond"
+        assert options.executables.hmmscan.path == "/path/to/alt_hmmscan"
 
 
 class TestModuleArgs(unittest.TestCase):

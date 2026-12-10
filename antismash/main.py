@@ -931,9 +931,9 @@ def _run_antismash(sequence_file: Optional[str], options: ConfigType) -> int:
 
 
 def _log_found_executables(options: ConfigType) -> None:
-    for binary, path in vars(options.executables).items():
+    for binary, info in vars(options.executables).items():
         version = ""
         version_getter = getattr(subprocessing, f"run_{binary}_version", None)
         if callable(version_getter):
             version = f" ({version_getter()})"
-        logging.info("%s using executable: %s%s", binary, path, version)
+        logging.info("%s using executable: %s%s", binary, info.path, version)

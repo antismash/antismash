@@ -5,6 +5,7 @@
 # pylint: disable=use-implicit-booleaness-not-comparison,protected-access,missing-docstring
 
 from antismash.common import subprocessing
+from antismash.config.executables import Executable
 
 
 class DummyConfig:
@@ -12,7 +13,7 @@ class DummyConfig:
     class DummyExecutables:
         def __init__(self, paths: dict[str, str]):
             for key, value in paths.items():
-                setattr(self, key, value)
+                setattr(self, key, Executable(key, value))
 
     def __init__(self, cpus=1, paths=None):
         paths = paths or {}

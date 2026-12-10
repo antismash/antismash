@@ -36,7 +36,8 @@ class ProdigalGene:
 
 def run_prodigal_version() -> str:
     """ Get the version of the prodigal binary """
-    prodigal = get_config().executables.prodigal
+    info = get_config().executables.prodigal
+    prodigal = info.path
     command = [
         prodigal,
         "-v",
@@ -47,7 +48,9 @@ def run_prodigal_version() -> str:
         msg = "unexpected output from prodigal: %s, check path"
         raise RuntimeError(msg % prodigal)
     # get rid of the non-version stuff in the output
-    return version_string.split()[1][:-1]
+    version = version_string.split()[1][:-1]
+    info.update_version(version)
+    return version
 
 
 def run_prodigal(sequence: str, options: list[str] = None) -> Iterable[ProdigalGene]:
@@ -62,7 +65,7 @@ def run_prodigal(sequence: str, options: list[str] = None) -> Iterable[ProdigalG
     """
     config = get_config()
 
-    args = [config.executables.prodigal, "-f", "sco"]
+    args = [config.executables.prodigal.path, "-f", "sco"]
     if config.genefinding_tool == "prodigal-m" or len(sequence) < 20000:
         args.extend(["-p", "meta"])
     if options:
