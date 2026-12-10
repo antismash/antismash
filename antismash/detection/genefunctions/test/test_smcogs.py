@@ -4,10 +4,14 @@
 # for test files, silence irrelevant and noisy pylint warnings
 # pylint: disable=use-implicit-booleaness-not-comparison,protected-access,missing-docstring
 
+import glob
+import os
 import unittest
 
 from antismash.common.secmet.qualifiers import GeneFunction
 from antismash.common.test import helpers
+from antismash.config import build_config, destroy_config
+from antismash.detection import genefunctions
 from antismash.detection.genefunctions.tools.core import HMMFunctionResults
 from antismash.detection.genefunctions.tools import smcogs
 
@@ -15,10 +19,17 @@ from .test_core import build_hit
 
 
 class TestSMCOGLoad(unittest.TestCase):
+    def setUp(self):
+        self.config = build_config([], isolated=True, modules=[genefunctions])
+
+    def tearDown(self):
+        destroy_config()
+
     def test_load(self):
-        # this mostly just tests that the cog annotation file isn't corrupted
-        mapping = smcogs._load_profiles()
-        assert len(mapping) == 301
+        database_dir = smcogs.get_database_dir(self.config)
+        mapping = smcogs._load_profiles(database_dir)
+        alignments = glob.glob(os.path.join(database_dir, "alignments", "smcog*.fasta"))
+        assert len(mapping) == len(alignments)
         for key, profile in mapping.items():
             assert isinstance(profile.function, GeneFunction), f"cog annotation {key} has bad type"
 

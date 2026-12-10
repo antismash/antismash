@@ -6,16 +6,18 @@
 """
 
 from dataclasses import dataclass
+import os
 from typing import Any, Iterable, Optional, Self
 
 from antismash.common import hmmer, json, path
 from antismash.common.secmet import CDSFeature, ECGroup, GeneFunction
-from antismash.config import ConfigType
+from antismash.config import ConfigType, get_config
+from antismash.config.args import ModuleArgs
 
 from .core import HMMFunctionResults as Results, HMMHit, Tool, scan_profiles_for_functions
 
-DATABASE = path.get_full_path(__file__, "data", "smcogs.hmm")
-METADATA = path.get_full_path(__file__, "data", "cog_annotations.json")
+DATABASE_NAME = "smcogs.hmm"
+METADATA_NAME = "cog_annotations.json"
 TOOL_NAME = "smcogs"
 
 
@@ -55,14 +57,17 @@ class SmcogMetadata:
         )
 
 
-def _load_profiles() -> dict[str, SmcogProfile]:
+def _load_profiles(database_dir: str) -> dict[str, SmcogProfile]:
     """ Load the smCOG metadata from a file.
+
+        Arguments:
+            database_dir: the database directory containing the metadata
 
         Returns:
              a dictionary mapping smCOG id to its matching SmcogProfile
     """
     mapping = {}
-    with open(METADATA, "rb") as handle:
+    with open(os.path.join(database_dir, METADATA_NAME), "rb") as handle:
         data = json.loads(handle.read())
     metadata = SmcogMetadata.from_json(data)
 
@@ -70,6 +75,17 @@ def _load_profiles() -> dict[str, SmcogProfile]:
         mapping[profile.id] = profile
 
     return mapping
+
+
+def add_arguments(args: ModuleArgs) -> None:
+    """ Adds additional command-line arguments to the given argument group """
+    args.add_option(
+        "smcogs-version",
+        dest="smcogs_version",
+        type=str,
+        default="latest",
+        help="SMCoGs database version to use (e.g. 2.0) (default: %(default)s)."
+    )
 
 
 def check_prereqs(options: ConfigType) -> list[str]:
@@ -95,9 +111,11 @@ def classify(cds_features: Iterable[CDSFeature],
         Returns:
             a results instance with best hits and classification for each CDS
     """
-
-    hits: dict[str, HMMHit] = scan_profiles_for_functions(cds_features, DATABASE, hmmscan_opts=["-E", "1E-16"])
-    profiles = _load_profiles()
+    database_dir = os.path.join(get_database_dir(options))
+    hmm = os.path.join(database_dir, DATABASE_NAME)
+    hits: dict[str, HMMHit] = scan_profiles_for_functions(cds_features, hmm,
+                                                          hmmscan_opts=["-E", "1E-16"])
+    profiles = _load_profiles(database_dir)
     function_mapping = {}
     group_mapping = {}
     subfunction_mapping = {}
@@ -116,6 +134,20 @@ def classify(cds_features: Iterable[CDSFeature],
                    group_mapping=group_mapping, subfunction_mapping=subfunction_mapping)
 
 
+def get_database_dir(options: ConfigType) -> str:
+    """ Finds the latest SMCoGs database directory.
+
+        Arguments:
+            options: the global options
+
+        Returns:
+            the path to the directory of the requested or latest version
+    """
+    return path.find_versioned_database(options.database_dir, "smcogs",
+                                        version=options.genefunctions_smcogs_version,
+                                        required_file_pattern="smcogs.hmm")
+
+
 def prepare_data(logging_only: bool = False) -> list[str]:
     """ Ensures tool data is fully prepared
 
@@ -125,8 +157,19 @@ def prepare_data(logging_only: bool = False) -> list[str]:
         Returns:
             a list of error messages (only if logging_only is True)
     """
-    failures = []
-    failures.extend(hmmer.ensure_database_pressed(DATABASE, return_not_raise=logging_only))
+    failures: list[str] = []
+    config = get_config()
+    if "mounted_at_runtime" in config.database_dir:
+        return failures
+    try:
+        hmm = os.path.join(get_database_dir(config), DATABASE_NAME)
+    except FileNotFoundError as err:
+        failures.append(str(err))
+        return failures
+    failures.extend(hmmer.ensure_database_pressed(hmm, return_not_raise=logging_only))
+    metadata = os.path.join(get_database_dir(config), METADATA_NAME)
+    if not os.path.isfile(metadata) and os.access(metadata, os.R_OK):
+        failures.append(f"Could not open metadata file for reading: {metadata}")
     return failures
 
 
@@ -142,4 +185,5 @@ TOOL = Tool(
     check_prereqs=check_prereqs,
     classify=classify,
     prepare_data=prepare_data,
+    add_arguments=add_arguments,
 )
