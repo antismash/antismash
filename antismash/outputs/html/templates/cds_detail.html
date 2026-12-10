@@ -78,9 +78,6 @@
  {%- if urls['transport'] -%}
   <a href="{{urls['transport']}}" target="_blank">TransportDB BLAST on this gene</a><br>
  {%- endif -%}
- {%- if urls['smcog_tree'] -%}
-  <a href="{{urls['smcog_tree']}}" target="_blank">View smCOG seed phylogenetic tree with this gene</a><br>
- {%- endif -%}
 </div>
 <div class="focus-clipboard">
  AA sequence: <span class="clipboard-copy wildcard-container" data-locus="{{feature.get_name()}}" data-wildcard-attrs="data-seq" data-seq="{{replace_with('translation')}}">Copy to clipboard</span><br>
