@@ -77,6 +77,14 @@ RESFAM_URL = "https://dl.secondarymetabolites.org/releases/resfams/Resfams.hmm.g
 RESFAM_ARCHIVE_CHECKSUM = "ae1e4be5a4a4ef5f669d36daddb94020df0ec41c448a21c642bdeca43abed342"
 RESFAM_CHECKSUM = "780a0afdaa8c7a85d1b31367da66363c5b86ab8bc4a7288a8598f137cf55fbc0"
 
+SMCOGS = {
+    "version": "1.0",
+    "base_url": "https://dl.secondarymetabolites.org/releases/smcogs/",
+    "archive_name": "smcogs.tar.xz",
+    "archive_checksum": "6ef19956b5a09848f1c2b9f46cf1503ffcff1f4fc4749316d8465fa38c83c05d",
+    "hmm_checksum": "85f119de333e741733274c54b2f55443fe25340a9f4510ba9972faf668dd8273",
+}
+
 TIGRFAM_URL = "https://dl.secondarymetabolites.org/releases/tigrfam/TIGRFam.hmm.gz"
 TIGRFAM_ARCHIVE_CHECKSUM = "0747a5efa85d594cd598e67a04611328ab865e6a9401eb143fce6e93edf22bd0"
 TIGRFAM_CHECKSUM = "b905785603e1015bbe78d0235d0a6a131345bae35aaab7afbd8f7b59f7798842"
@@ -415,6 +423,27 @@ def download_knownclusterblast(db_dir: str) -> None:
     delete_file(filename + ".xz")
 
 
+def download_smcogs(db_dir: str) -> None:
+    """Download the SMCoG profile and alignments"""
+    smcogs_dir = os.path.join(db_dir, "smcogs", SMCOGS["version"])
+    hmm = os.path.join(smcogs_dir, "smcogs.hmm")
+    if present_and_checksum_matches(hmm, SMCOGS["hmm_checksum"]):
+        print("SMCoGs profiles present and checked")
+        return
+
+    print(f"Downloading SMCoGs {SMCOGS['version']} data.")
+    archive = SMCOGS["archive_name"]
+    archive_target = os.path.join(smcogs_dir, archive)
+    url = "/".join([SMCOGS["base_url"], SMCOGS["version"], archive])
+    check_diskspace(url)
+    download_if_not_present(url, archive_target, SMCOGS["archive_checksum"])
+    filename = unzip_file(archive_target, lzma, lzma.LZMAError)
+    untar_file(filename)
+    delete_file(filename)
+    delete_file(archive_target)
+    assert present_and_checksum_matches(hmm, SMCOGS["hmm_checksum"])
+
+
 def download_stachelhaus(db_dir: str) -> None:
     """Download the Stachelhaus signatures file."""
     version, name_part = STACHELHAUS_URL.split("/")[-2:]
@@ -547,6 +576,7 @@ def download(args: argparse.Namespace) -> bool:
 
     download_mite(args.database_dir)
     download_resfam(args.database_dir)
+    download_smcogs(args.database_dir)
 
     download_tigrfam(args.database_dir)
 

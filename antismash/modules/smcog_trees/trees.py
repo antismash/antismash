@@ -9,6 +9,7 @@
 from collections import defaultdict
 from io import StringIO
 import logging
+import os
 from typing import Dict, List, Union
 
 from Bio import Phylo
@@ -17,9 +18,10 @@ import brawn
 import matplotlib
 from matplotlib import pyplot
 
-from antismash.common import path, fasta, subprocessing
+from antismash.common import fasta, subprocessing
 from antismash.common.secmet import CDSFeature
 from antismash.config import get_config
+from antismash.detection.genefunctions.tools import smcogs
 
 # silence the matplotlib noisy logging (relevant when options.debug is set)
 logging.getLogger('matplotlib').setLevel(logging.WARNING)
@@ -59,7 +61,8 @@ def smcog_tree_analysis(cds: CDSFeature, smcog: str) -> tuple[str, str]:
 
 def align_smcogs(smcog: str, name: str, sequence: str) -> Dict[str, str]:
     """ Align to multiple sequence alignment, return as a dictionary """
-    reference_path = path.get_full_path(__file__, "data", f"{smcog.lower()}_muscle.fasta")
+    reference_path = os.path.join(smcogs.get_database_dir(get_config()), "alignments",
+                                  f"{smcog.lower().split('.')[0]}.fasta")
     with open(reference_path, encoding="utf-8") as handle:
         reference = brawn.Alignment.from_file(handle)
     query = brawn.Alignment({name: sequence})
