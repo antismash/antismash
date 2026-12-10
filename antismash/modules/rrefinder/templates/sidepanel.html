@@ -11,7 +11,7 @@
       {% set protocluster_hits = results.hits_by_protocluster[protocluster_nr] %}
       {% for locus_tag in protocluster_hits %}
         {% set gene_hits = results.hits_by_cds[locus_tag] %}
-        <strong>{{locus_tag}}</strong> {{collapser_start(target=locus_tag, level='cds')}}
+        <strong>{{cds_selector_span(locus_tag)}}</strong> {{collapser_start(target=locus_tag, level='cds')}}
         {% for hit in gene_hits | sort(attribute='score', reverse=True)  %}
           <dd>RRE type: {{hit['domain']}}</dd>
           <dd>Location: {{hit['protein_start']}} - {{hit['protein_end']}}</dd>
