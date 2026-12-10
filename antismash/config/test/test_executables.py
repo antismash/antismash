@@ -51,7 +51,7 @@ class TestGetPaths(unittest.TestCase):
     def test_missing_default_path(self, _mocked_find):
         defaults = executables.get_default_paths()
         assert "missing" not in defaults
-        assert defaults["found"] == "/found"
+        assert defaults["found"].path == "/found"
 
 
 class TestFindExecutablePath(unittest.TestCase):

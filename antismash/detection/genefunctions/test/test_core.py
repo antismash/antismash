@@ -7,7 +7,7 @@
 import unittest
 
 import antismash
-from antismash.common import json
+from antismash.common import json, subprocessing
 from antismash.common.secmet.qualifiers import GeneFunction
 from antismash.common.test.helpers import DummyRecord
 from antismash.config import build_config, destroy_config
@@ -32,10 +32,6 @@ class TestOptions(unittest.TestCase):
 
     def tearDown(self):
         destroy_config()
-
-    def test_prereqs(self):
-        options = self.setup_options([])  # required to setup database_dir and others
-        assert genefunctions.check_prereqs(options) == []
 
     def test_default(self):
         options = self.setup_options([])

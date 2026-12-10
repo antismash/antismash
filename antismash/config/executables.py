@@ -8,7 +8,7 @@
 import argparse
 from collections import OrderedDict
 import os
-from typing import AnyStr, Dict
+from typing import Any, AnyStr, Dict
 
 
 # since different OS package managers have different ideas on what to name things
@@ -42,22 +42,58 @@ class AlternateExecutablesAction(argparse.Action):  # pylint: disable=too-few-pu
         group = getattr(namespace, self.dest)
         try:
             for name, path in get_executable_paths(str(values)).items():
-                setattr(group, name, path)
+                setattr(group, name, Executable(name, path))
         except ValueError as err:
             raise argparse.ArgumentError(self, str(err))
 
 
-def get_default_paths() -> Dict[str, str]:
+class Executable:
+    """ A collection of data of a binary executable """
+    def __init__(self, name: str, path: str = "", version: str = ""):
+        self._name = name
+        self._path = path
+        self._version = version
+
+    @property
+    def name(self) -> str:
+        """ The name of the executable """
+        return self._name
+
+    @property
+    def path(self) -> str:
+        """ The absolute path to the executable """
+        return self._path
+
+    @property
+    def version(self) -> str:
+        """ The version of the executable, as a simple string """
+        return self._version
+
+    # explicitly not a property setter to avoid accidents
+    def update_version(self, version: str) -> None:
+        """ Updates the version to the given value """
+        if not version:
+            raise ValueError("updating executable version requires a non-empty version")
+        self._version = version
+
+    def __eq__(self, other: Any) -> bool:
+        if not isinstance(other, Executable):
+            return False
+        return self._name == other._name and self._path == other._path \
+            and self._version == other._version
+
+
+def get_default_paths() -> dict[str, Executable]:
     """ Builds a default set of paths, one for each
         executable in _ALTERNATE_EXECUTABLE_NAMES.
     """
-    binaries: Dict[str, str] = OrderedDict()
+    binaries: Dict[str, Executable] = OrderedDict()
     for name, alternates in _ALTERNATE_EXECUTABLE_NAMES.items():
         if name in binaries:
             continue
         path = find_executable_path(*alternates)
         if path:
-            binaries[name] = path
+            binaries[name] = Executable(name, path)
     return binaries
 
 

@@ -9,6 +9,7 @@
 from types import ModuleType
 from typing import Any, Dict, Iterator, List, Optional, Set, Tuple, Union
 
+from .config.executables import Executable
 from .config.args import ModuleArgs
 
 from .common.html_renderer import HTMLSections
@@ -16,6 +17,13 @@ from .common.json import JSONCompatible, JSONOrf
 from .common.layers import RecordLayer, RegionLayer
 from .common.module_results import ModuleResults
 from .common.secmet import Region, Record
+
+
+class ExecutableNamespace:
+    """ A collection of executables """
+    def __getattr__(self, attr: str) -> Executable: ...
+
+    def __contains__(self, other: Any) -> bool: ...
 
 
 class ConfigType:
@@ -27,6 +35,9 @@ class ConfigType:
     def __getattr__(self, attr: str) -> Any: ...
 
     def __setattr__(self, attr: str, value: Any) -> None: ...
+
+    @property
+    def executables(self) -> ExecutableNamespace: ...
 
     def is_module_excluded(self, module_name: str) -> bool: ...
 

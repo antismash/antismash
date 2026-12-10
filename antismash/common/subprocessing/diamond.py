@@ -18,19 +18,25 @@ from .base import execute, get_config, RunResult
 
 def run_diamond(subcommand: str,
                 opts: Optional[List[str]] = None,
-                use_default_opts: bool = True) -> RunResult:
+                *,
+                use_default_opts: bool = True,
+                use_temporary_directory: bool = True,
+                ) -> RunResult:
     """ Run a diamond subcommand, possibly with further options.
 
         Arguments:
             subcommand: the diamond subcommand to run
             opts: a list of additional argument strings to pass to diamond
-            use_default_opts: use default options for diamond run (e.g. threads, tmpdir)
+            use_default_opts: use default options for diamond run (e.g. threads)
+            use_temporary_directory: whether to use a temporary directory when
+                                     default options would be used
 
         Returns:
             RunResult of running diamond
     """
     config = get_config()
-    if not config.executables.diamond:
+    info = config.executables.diamond
+    if not info.path:
         raise RuntimeError("no available diamond executable")
 
     def run(args: list[str]) -> RunResult:
@@ -43,24 +49,40 @@ def run_diamond(subcommand: str,
         return result
 
     params = [
-        config.executables.diamond,
+        info.path,
         subcommand,
     ]
     if opts:
         params.extend(opts)
 
-    if use_default_opts:
-        with TemporaryDirectory() as temp_dir:
-            params.extend([
-                "--threads", str(config.cpus),
-                "--tmpdir", temp_dir,
-                # diamond will fail if a translation happens to be a subset of GCTA, so ignore those
-                # as of diamond 2.1.3, the above case is the only case where this option is relevant
-                "--ignore-warnings",
-            ])
-            return run(params)
+    try:
+        version = tuple(int(part) for part in info.version.split("."))
+    except ValueError:
+        # if the version isn't in the right format, assume that it
+        # works with all options
+        version = (0, 0, 0)
 
-    return run(params)
+    if not use_default_opts:
+        return run(params)
+
+    params.extend([
+        "--threads", str(config.cpus),
+    ])
+
+    # as of 2.1.3 diamond will fail if a translation happens to be a subset of GCTA
+    # but can be handled by adding an extra option
+    # *except* for when running makedb, which only adds that option in versions >= 2.1.7
+    if version >= (2, 1, 7) or subcommand != "makedb" and version >= (2, 1, 3):
+        params.append("--ignore-warnings")
+
+    with TemporaryDirectory() as temp_dir:
+        # Normally specifying a temporary directory for makedb will work,
+        # but not for some versions.
+        # The bug in diamond was introduced in 2.1.0 and fixed in 2.1.7.
+        # if it's not in the range of bugged versions, use the temporary directory
+        if use_temporary_directory and not (2, 1, 0) <= version < (2, 1, 7):
+            params.extend(["--tmpdir", temp_dir])
+        return run(params)
 
 
 def run_diamond_search(query_file: str, database_file: str, mode: str = "blastp",
@@ -102,23 +124,8 @@ def run_diamond_makedb(database_file: str, sequence_file: str) -> RunResult:
         "--db", database_file,
         "--in", sequence_file,
     ]
-    # Normally specifying a temporary directory for makedb will work, but not for some versions.
-    # The bug in diamond was introduced in 2.1.0 and fixed in 2.1.7.
-    # This wouldn't be a big issue, but Debian 12/bookworm has 2.1.3
-    use_defaults = True
-    raw_version = run_diamond_version()
-    try:
-        version = tuple(int(part) for part in raw_version.split("."))
-    except ValueError:
-        # if the version isn't in the right format, assume that it's
-        # outside the versions with the bug, since those all report consistently
-        version = (0, 0, 0)
-    # if it's in the range of bugged versions, run without defaults while still specifying threads
-    if (2, 1, 0) <= version < (2, 1, 7):
-        use_defaults = False
-        args.extend(["--threads", str(get_config().cpus)])
 
-    return run_diamond("makedb", args, use_default_opts=use_defaults)
+    return run_diamond("makedb", args, use_temporary_directory=False)
 
 
 def run_diamond_version() -> str:
@@ -128,12 +135,16 @@ def run_diamond_version() -> str:
             The numeric part of "diamond version"
     """
 
+    executable = get_config().executables.diamond
+
     version_string = run_diamond("version", use_default_opts=False).stdout
     if not version_string.startswith("diamond version "):
         msg = "unexpected output from diamond-executable: %s, check path"
-        raise RuntimeError(msg % get_config().executables.diamond)
+        raise RuntimeError(msg % executable.path)
     # Get rid of the "diamond version" prefix
-    return version_string[16:].strip()
+    version = version_string[16:].strip()
+    executable.update_version(version)
+    return version
 
 
 def check_diamond_db_compatible(database_file: str) -> bool:
@@ -237,7 +248,9 @@ def check_diamond_files(definition_file: str, fasta_file: str, db_file: str,
             failure_messages.append(f"Failed to regenerate diamond database {db_file!r}")
 
     if failure_messages:
-        failure_messages.append(f"with diamond executable: {get_config().executables.diamond}")
+        failure_messages.append(
+            f"with diamond executable: {get_config().executables.diamond.path}"
+        )
 
     return failure_messages
 

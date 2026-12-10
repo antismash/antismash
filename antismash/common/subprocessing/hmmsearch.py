@@ -28,7 +28,8 @@ def run_hmmsearch(query_hmmfile: str, target_sequence: str, use_tempfile: bool =
             a list of hmmsearch results as parsed by SearchIO
     """
     config = get_config()
-    command = [config.executables.hmmsearch, "--cpu", str(config.cpus),
+    command = [config.executables.hmmsearch.path,
+               "--cpu", str(config.cpus),
                "-o", os.devnull,  # throw away the verbose output
                "--domtblout", "result.domtab",
                *(opts or []),
@@ -61,7 +62,8 @@ def run_hmmsearch(query_hmmfile: str, target_sequence: str, use_tempfile: bool =
 def run_hmmsearch_version() -> str:
     """ Get the version of the hmmsearch """
 
-    hmmsearch = get_config().executables.hmmsearch
+    info = get_config().executables.hmmsearch
+    hmmsearch = info.path
     command = [
         hmmsearch,
         "-h",
@@ -73,4 +75,6 @@ def run_hmmsearch_version() -> str:
         raise RuntimeError(msg % hmmsearch)
 
     version_line = help_text.split('\n')[1]
-    return version_line.split()[2]
+    version = version_line.split()[2]
+    info.update_version(version)
+    return version
