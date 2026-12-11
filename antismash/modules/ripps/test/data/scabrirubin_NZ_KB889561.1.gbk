@@ -1,0 +1,56 @@
+LOCUS       NZ_KB889561             1512 bp    DNA     linear   CON 04-MAY-2026
+DEFINITION  Embleya scabrispora DSM 41855 A3ICDRAFT_scaffold_0.1, whole genome
+            sequence.
+ACCESSION   NZ_KB889561
+VERSION     NZ_KB889561.1
+KEYWORDS    .
+SOURCE      Embleya scabrispora DSM 41855
+  ORGANISM  Embleya scabrispora DSM 41855
+            Bacteria; Bacillati; Actinomycetota; Actinomycetes;
+            Kitasatosporales; Streptomycetaceae; Embleya.
+COMMENT     Trimmed from NZ_KB889561.1 bases 321249..322760 by
+            antismash.trim_genbank
+FEATURES             Location/Qualifiers
+     source          1..1512
+                     /mol_type="genomic DNA"
+                     /organism="Embleya scabrispora DSM 41855"
+     CDS             complement(1..1086)
+                     /codon_start=1
+                     /locus_tag="A3IC_RS51895"
+                     /protein_id="WP_052173158.1"
+                     /transl_table=11
+                     /translation="MSRSDTVGRARATVFAPKIEELLREQRGVKFFRVDADTVGVADPD
+                     LIEKLLGSRSAHEFERPTFKPLYGRSIARAEAADVLQALSRDVRAALQGPVPDSVDLSG
+                     DWPHVGHGYLRDLLFRPDPLRLRVLTDRRLEAMPVLARVAVRTSAALPGTPDPEAPMSR
+                     LAALTATAASDPDDRHHALGLYRRVAAPVCLGVSALVTNALWLGSPFDADVSNRHIVLE
+                     SLRLLPPSWNILRVASPEFPALDPRIGPDDDVLLLPLLSHRDPELWVDPDDFRPQRWTD
+                     LDADNHAGYFPFGHASDRCRGRHLIMPLAEHLLDRIRFQGLTVSPRQTTAKVPLAGLLG
+                     VTRVRMTRTGPPRGEFLASGR"
+ORIGIN
+        1 tcacctcccc gaggcgagga actcaccccg tggcggaccg gttcgagtca tccgtacgcg
+       61 tgtgacgccg agcagaccgg cgaggggcac cttggcggtg gtctggcgtg ggctcaccgt
+      121 gaggccctgg aaacggatgc gatcgaggag gtgttcggcc agcggcatga tcaggtgtcg
+      181 gccgcggcag cggtcggagg cgtggccgaa cgggaagtat cccgcgtggt tgtcggcgtc
+      241 caggtcggtc cagcgttgcg gacggaagtc gtccgggtcg acccacagtt cggggtcgcg
+      301 gtggctgagc agcggcaaca gcagcacgtc gtcgtccgga ccgatccggg ggtccagggc
+      361 cgggaactcg ggagaggcca cgcgcaggat gttccacgac gggggcagca ggcgcagcga
+      421 ctccagcacg atgtgccggt tcgacacgtc ggcgtcgaag ggcgagccga gccagagcgc
+      481 gttggtcacc agcgccgaca cacccaggca caccggggcc gcgacccgtc ggtacaggcc
+      541 cagcgcatga tgccggtcgt ccgggtccga ggctgccgtg gcggtcagcg ccgcgagccg
+      601 cgacatgggc gcttccgggt cgggcgtgcc gggcagcgcg gcactcgttc ggaccgcgac
+      661 ccgagccagt acgggcatcg cctcgagtcg acgatcggtg agcacgcgca accgcaaagg
+      721 atcgggacga aaaagcagat cacgaagata gccatggccc acgtgcggcc agtctccgga
+      781 aagatccacg gaatcgggaa ccggcccctg caaagcagcc cggacatccc gcgagagcgc
+      841 ctgcagcacg tcggccgcct ccgcacgggc aatggatctt ccgtacagcg gcttgaaagt
+      901 cggccgctcg aattcatggg cggacctgct cccgagaagt ttctcgatca ggtccggatc
+      961 ggcgactccg acggtgtcgg cgtccacccg aaagaacttc accccgcgct gttcccgaag
+     1021 aagttcttcg atcttcggcg caaaaaccgt ggcccgggca cgcccgaccg tatcggaacg
+     1081 actcatcggt gctctccaca tggcgcaggt ctcgcgcccg gtgccgccga cgtacggctg
+     1141 caccggacgc gagcccgggc ggcgaaccga tgcttcgccg ggccgaggtg gcgctaccgc
+     1201 aggagtatcc atcgtgcggc ggcggcaggc acggcccgcg tcggttcgat gatcaaccgg
+     1261 ttctcaggat gtgcggatca gctgtaccag atgaaccagg tggcggactt cagggacttc
+     1321 tcggtcctga acctcttgga gaaagagttg acgatcttga tcacgacaac ctccaggtga
+     1381 ctgtgaaccg gccgagtcgc gcatgactcg ggcggccggg gcgataaacc atcgctacag
+     1441 aatccgactt tccgattctc gtcgcctgga aagtgaatcc ccgagactaa aggcaagtca
+     1501 atgtgacgtg ga
+//

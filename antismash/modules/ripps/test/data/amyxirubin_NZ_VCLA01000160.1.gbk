@@ -1,0 +1,49 @@
+LOCUS       NZ_VCLA01000160         1252 bp    DNA     linear   CON 10-DEC-2025
+DEFINITION  Streptomyces jumonjinensis strain NRRL 5741
+            NODE_678_length_143572_cov_46.447254, whole genome sequence.
+ACCESSION   NZ_VCLA01000160
+VERSION     NZ_VCLA01000160.1
+KEYWORDS    .
+SOURCE      Streptomyces jumonjinensis
+  ORGANISM  Streptomyces jumonjinensis
+            Bacteria; Bacillati; Actinomycetota; Actinomycetes;
+            Kitasatosporales; Streptomycetaceae; Streptomyces.
+COMMENT     Trimmed from NZ_VCLA01000160.1 bases 22965..24216 by
+            antismash.trim_genbank
+FEATURES             Location/Qualifiers
+     source          1..1252
+                     /mol_type="genomic DNA"
+                     /organism="Streptomyces jumonjinensis"
+     CDS             1..81
+                     /codon_start=1
+                     /locus_tag="FF041_RS40570"
+                     /protein_id="WP_350805953.1"
+                     /transl_table=11
+     CDS             197..1252
+                     /codon_start=1
+                     /locus_tag="FF041_RS22790"
+                     /protein_id="WP_153524531.1"
+                     /transl_table=11
+ORIGIN
+        1 atgaaggttc tctttgccat tcggcacaag gtcacggagc accggagcct gaaggcgtac
+       61 gcctggtaca tctggtggtg atgcccggcc catcggcacc acagccgagt tgacctcgtt
+      121 gttcggccgt gccgttgcca ctgttccgtg gtgcggccgg acagcggcgt cccgtcccac
+      181 gccctccgga gactccatgc ccacgtcatc gccgccacat gtccgtacta ccgttctcgc
+      241 tccgcgactg gccgccctcg tcgacgacca catgggtcag gacgtcttcc ggctggaacc
+      301 cgacaccatc ggagtggcgg ggcacgaggc catggaccgg gtactcgccg cgcgccgtgc
+      361 cctggagacc gaacggccca cattcaagcc gctgcagggg cgctcgatcg cgcgctccga
+      421 ggcatcggcg gtgacgcggg ccatcggcaa cgacgtacgc gaggcgctca agaacctccc
+      481 ggcggaggac accgatctct ccgggccctg gccggcgacc gggcactact tcctgcgcga
+      541 tctcatcctc ggccgggacc cctaccggtt gcgcctgctg atgagccgta acctcgaact
+      601 cacccccctg ctcacctggt ccgtggtctc gctgggcgcg gcgcttcccg gctggccccg
+      661 gtcggacgcc gccttcaccg gcctcgcgac ccgggcgggc gaggcggtgg gataccagga
+      721 acgccgctat gccatgggca tataccgcag gacagccgca ccgatctgct tcaccgtgtc
+      781 cacgctggtg gccaacgcgc tctggctcgg ctggcccttc gacgacagca cgccgaaccg
+      841 gaacatcgtc tacgaggccc tgcggctgct gccgccctcc tggaacatcc tgcgcaacgc
+      901 gtcccccgag tacccggcca tcgacgaccg gatcggcgcg aaggacgacg ttctcgtgct
+      961 gccgctgctc tcccaccgga atccggctct gtgggacgac gcggacgtgt tccgtccgga
+     1021 ccgctgggac gggctcgacc ccgacaacac gccgggctac ctgcccttcg ggcactcctc
+     1081 ggagcggtgc tggggacggc acatggtcat gccgctggcc gagcttctcc tggacatcgt
+     1141 ccgtagctcc gggctggtgg tcgaccccga ccagcgaacc gcccgggtgc cgcttctcgg
+     1201 tctgctgggc gtggacgagg tacggctgac gaaagcggcc cgggtccgct ga
+//

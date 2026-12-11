@@ -1,0 +1,52 @@
+LOCUS       NZ_CP029078             1337 bp    DNA     linear   CON 22-JUL-2025
+DEFINITION  Streptomyces griseoviridis strain K61 chromosome, complete genome.
+ACCESSION   NZ_CP029078
+VERSION     NZ_CP029078.1
+KEYWORDS    .
+SOURCE      Streptomyces griseoviridis
+  ORGANISM  Streptomyces griseoviridis
+            Bacteria; Bacillati; Actinomycetota; Actinomycetes;
+            Kitasatosporales; Streptomycetaceae; Streptomyces.
+COMMENT     Trimmed from NZ_CP029078.1 bases 3863146..3864482 by
+            antismash.trim_genbank
+FEATURES             Location/Qualifiers
+     source          1..1337
+                     /mol_type="genomic DNA"
+                     /organism="Streptomyces griseoviridis"
+     CDS             1..1152
+                     /codon_start=1
+                     /gene="amcB"
+                     /locus_tag="DDJ31_RS16230"
+                     /protein_id="WP_127179572.1"
+                     /transl_table=11
+     CDS             1149..1337
+                     /codon_start=1
+                     /gene="amcA"
+                     /locus_tag="DDJ31_RS16235"
+                     /protein_id="WP_127179571.1"
+                     /transl_table=11
+ORIGIN
+        1 atgcgctctc gcccgtcctc gtggcgtgcc cggtaccacc aacggttcgc ggccccgcag
+       61 accgtggtgg tgcagcccac cacctggtgc aatctggact gccggtactg ctacctgccc
+      121 tttcgcaggc tcaggcacca gatgtccccg gaggtggccg aggccctcgc gcaggccgtg
+      181 ggccggctcg acgacagtgg ccatccgatc ggcatcgtct ggcacggcgg ggagccgctc
+      241 gccgtcggcc ggcagcactt ccggtccctg ctggcaccgt tcgagacgct gcgccgcgcg
+      301 ggccgtgtcc accactacgt gcagaccaac gcgacgttga tcaccgacac gtggtgcgag
+      361 ctactggcca gctatgacgt ccgcgtgggg gtgagcatcg acgggccggc cgcgttgaac
+      421 gccgagcgtg tcggccttcg cggcaagcct gccttcgacc gcatcctccg cggcatcacc
+      481 actctgcgtg agtgcggcgt cccgttctcg gtcatctcgg tggtcggcac gctcggcatc
+      541 tccatgccgg aggagctgat ggagttcctg gactccctgg gcgctcgctc ggtgggcttc
+      601 aacatcgagg agatcgaagg ggtcaacacc gatcgggagc cgcccaacgc gcttcaggcc
+      661 caggacttct ggcttggtgt cctgacctgg tccggtcaac accccgacgc accgcaggtg
+      721 ggcgcggtgg cgcgcctcgc cgagtacctc cgtctgatca gatccgggca gggcgccgag
+      781 tggtccgggc gcctcctgga cccgatcccg accgtctcgt ggaaggggga cgtggtcctg
+      841 ctctccccgg aactcgcaga cacggcggcg cccgagtacg gcgacttctc ggcaggcaac
+      901 atcctcgagc agccactggt cgagatcctc cgcgacgcgc accggctccg ctacgtacgc
+      961 gacttcctca ccggcctgga ccgctgcgag gccgcgtgcg agttcttcgg cttctgccgt
+     1021 ggagcgcagg ccgccaaccg ctacttcgag aacggcagcc tcaagtccac cgagaccaac
+     1081 tactgccggg tctcccggca agcgctggtc aaggccctgt ccacactcgc agagaaggag
+     1141 tcggccgtat gacgcttctg gagggtctcg ccgcatccga cgcccccgtc gtgatgaagt
+     1201 tggtgggcac gcacggcgct ccggccccgt cgatcgctgg aacaccatgg gacaaccggc
+     1261 ccacgtggga caactggaac aagaacccgg cccccttcga caaccgtccg acctgggaca
+     1321 actggaacaa gaggtag
+//
