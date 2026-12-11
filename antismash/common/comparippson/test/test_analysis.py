@@ -291,19 +291,13 @@ class TestHits(unittest.TestCase):
         assert html.count("near-match-cycle") == 2
 
     def test_consensus_html_matches_coloured(self):
+        # avoid any implicit class inclusion by ensuring no near matches in sequences
         hit = create_dummy_hit(query=create_dummy_segment(sequence="SGC"),
-                               reference=create_dummy_segment(sequence="SGT"))
-        html = hit.get_consensus_html({"S": "custom-s", "G": "custom-g"})
-        # matching residues in the consensus are coloured
-        assert "custom-s" in html
-        assert "custom-g" in html
-
-    def test_consensus_html_no_classes(self):
-        hit = create_dummy_hit(query=create_dummy_segment(sequence="SGC"),
-                               reference=create_dummy_segment(sequence="CGS"))
-        html = hit.get_consensus_html({})
-        assert "near-match-cycle" not in html
-        assert "class=" not in html
+                               reference=create_dummy_segment(sequence="SGS"))
+        assert "class=" not in hit.get_consensus_html({})
+        assert "custom-s" in hit.get_consensus_html({"S": "custom-s", "G": "custom-g"})
+        assert "custom-s" not in hit.get_consensus_html({"G": "custom-g"})
+        assert "custom" not in hit.get_consensus_html({"T": "custom-t"})
 
 
 class TestConsensus(unittest.TestCase):
