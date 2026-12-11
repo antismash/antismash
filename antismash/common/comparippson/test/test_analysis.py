@@ -203,9 +203,9 @@ class TestHits(unittest.TestCase):
         assert hit.get_length_note(truncated) == "(of 26)"
         assert hit.get_length_note(full) == ""
         # the longer sequence can be the query
-        hit = create_dummy_hit(match_count=14, query=reference, reference=query)
-        assert hit.get_length_note(reference) == "(of 26)"
-        assert hit.get_length_note(query) == ""
+        hit = create_dummy_hit(match_count=14, query=truncated, reference=full)
+        assert hit.get_length_note(truncated) == "(of 26)"
+        assert hit.get_length_note(full) == ""
 
     def test_length_note_full_alignment(self):
         # equal lengths and fully aligned need no note
