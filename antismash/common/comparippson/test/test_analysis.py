@@ -196,11 +196,12 @@ class TestMultiDBResults(unittest.TestCase):
 class TestHits(unittest.TestCase):
     def test_length_note(self):
         # the lazA example: a full 14-residue query aligned to residues 1-14 of a 26-residue reference
-        query = create_dummy_segment("SWGSCSCQASSSCA", 1, 14, 14)
-        reference = create_dummy_segment("SWGSCSCQASSSCA", 1, 14, 26)
-        hit = create_dummy_hit(match_count=14, query=query, reference=reference)
-        assert hit.get_length_note(reference) == "(of 26)"
-        assert hit.get_length_note(query) == ""
+        match = "SWGSCSCQASSSCA"
+        full = create_dummy_segment(match, 1, 14, 14)
+        truncated = create_dummy_segment(match, 1, 14, 26)
+        hit = create_dummy_hit(match_count=14, query=full, reference=truncated)
+        assert hit.get_length_note(truncated) == "(of 26)"
+        assert hit.get_length_note(full) == ""
         # the longer sequence can be the query
         hit = create_dummy_hit(match_count=14, query=reference, reference=query)
         assert hit.get_length_note(reference) == "(of 26)"
