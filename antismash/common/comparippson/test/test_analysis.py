@@ -210,7 +210,7 @@ class TestHits(unittest.TestCase):
     def test_length_note_full_alignment(self):
         # equal lengths and fully aligned need no note
         segment = create_dummy_segment("TIVSA", 1, 5, 5)
-        hit = create_dummy_hit(query=segment, reference=create_dummy_segment("TIVSA", 1, 5, 5))
+        hit = create_dummy_hit(query=segment, reference=segment)
         assert hit.get_length_note(hit.query) == hit.get_length_note(hit.reference) == ""
         # but equal lengths, partly aligned, note both
         query = create_dummy_segment("IVS", 2, 4, 5)
