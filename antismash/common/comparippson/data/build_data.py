@@ -128,17 +128,7 @@ def gather_entries(files: List[str]) -> List[Entry]:
             if accession.endswith(".."):
                 accession = record["annotations"]["accessions"][0]
             modules = record["modules"]
-            if "antismash.modules.ripps" in modules:
-                rebuilt = record_from_json(record, data.get("taxon", "bacteria"))
-                ripp_results = RiPPResults.from_json(modules["antismash.modules.ripps"], rebuilt)
-                if ripp_results is None:
-                    raise ValueError(f"Cannot read RiPP results for {accession} in {json_path}")
-                for precursor in ripp_results.precursors:
-                    for motif in precursor.prepeptides:
-                        entries.append(AntismashEntry(
-                            accession, motif.get_name(), precursor.ripp_type.description,
-                            len(entries) + 1, motif.core, int(motif.location.start), int(motif.location.end),
-                        ))
+            if "antismash.modules.ripps" not in modules:
                 continue
 
     for filename in files:
