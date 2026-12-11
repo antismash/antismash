@@ -19,6 +19,14 @@ from .data_loader import (
     MissingHmmError,
 )
 
+_DOMAIN_TYPE_SHORT_NAMES = {
+    "PT_FPPS_like": "IDS",
+    "PT_phytoene_like": "SQS/PSY",
+    "TS_Pyr4": "Pyr4-TS",
+    "TS_UbiA": "UbiA-TS",
+    "Lycopene_cycl": "LYC",
+}
+
 
 @dataclass(slots=True, eq=True)
 class MotifResult:
@@ -80,6 +88,13 @@ class DomainPrediction:
             f"end={self.end}, reactions={[str(reaction) for reaction in self.reactions]}, "
             f"motif_results={[str(result) for result in self.motif_results]}, activity={self.activity})"
         )
+
+    @property
+    def short_name(self) -> str:
+        """ Returns a short name for the domain type """
+        if self.domain_type in _DOMAIN_TYPE_SHORT_NAMES:
+            return _DOMAIN_TYPE_SHORT_NAMES[self.domain_type]
+        return self.domain_type
 
     def get_activity(self) -> str:
         """ Returns the activity as string """

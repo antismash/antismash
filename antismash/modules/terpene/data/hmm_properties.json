@@ -2,7 +2,7 @@
     "profiles": [
         {
             "name": "PT_noFPP_bact",
-            "description": "Prenyltransferase; Geranylgeranyl diphosphate synthase or geranylfarnesyl diphosphate synthase, bacterial",
+            "description": "Isoprenyl diphosphate synthase; Geranylgeranyl diphosphate synthase or geranylfarnesyl diphosphate synthase, bacterial",
             "type": "PT_FPPS_like",
             "length": 265,
             "cutoff": 350,
@@ -23,7 +23,7 @@
         },
         {
             "name": "PT_FPP_bact",
-            "description": "Prenyltransferase; Farnesyl diphosphate synthase, bacterial",
+            "description": "Isoprenyl diphosphate synthase; Farnesyl diphosphate synthase, bacterial",
             "type": "PT_FPPS_like",
             "length": 265,
             "cutoff": 250,
@@ -45,7 +45,7 @@
         },
         {
             "name": "PT_FPP_fung",
-            "description": "Prenyltransferase; Farnesyl diphosphate synthase, fungal",
+            "description": "Isoprenyl diphosphate synthase; Farnesyl diphosphate synthase, fungal",
             "type": "PT_FPPS_like",
             "length": 305,
             "cutoff": 205,
@@ -65,7 +65,7 @@
         },
         {
             "name": "PT_GFPP",
-            "description": "Prenyltransferase; Geranylfarnesyl diphosphate synthase",
+            "description": "Isoprenyl diphosphate synthase; Geranylfarnesyl diphosphate synthase",
             "type": "PT_FPPS_like",
             "length": 308,
             "cutoff": 370,
@@ -85,7 +85,7 @@
         },
         {
             "name": "PT_GGI",
-            "description": "Prenyltransferase; 3-Geranylgeranylindole synthase",
+            "description": "Isoprenyl diphosphate synthase; 3-Geranylgeranylindole synthase",
             "type": "PT_FPPS_like",
             "length": 279,
             "cutoff": 254,
@@ -104,7 +104,7 @@
         },
         {
             "name": "IDS_like_TS",
-            "description": "Isoprenyl diphosphate-like terpene synthase",
+            "description": "Isoprenyl diphosphate synthase-like terpene synthase",
             "type": "PT_FPPS_like",
             "length": 324,
             "cutoff": 550,
@@ -123,7 +123,7 @@
         },
         {
             "name": "PT_GGPP",
-            "description": "Prenyltransferase; Geranylgeranyl diphosphate synthase",
+            "description": "Isoprenyl diphosphate synthase; Geranylgeranyl diphosphate synthase",
             "type": "PT_FPPS_like",
             "length": 290,
             "cutoff": 354,
@@ -145,7 +145,7 @@
         },
         {
             "name": "PT_fung",
-            "description": "Prenyltransferase; Fungal head-to-tail",
+            "description": "Isoprenyl diphosphate synthase; Fungal head-to-tail",
             "type": "PT_FPPS_like",
             "length": 296,
             "cutoff": 200,
@@ -170,7 +170,7 @@
         },
         {
             "name": "PT_FPPS_like",
-            "description": "Prenyltransferase; Farnesyl diphosphate synthase like",
+            "description": "Isoprenyl diphosphate synthase",
             "type": "PT_FPPS_like",
             "length": 302,
             "cutoff": 56,
@@ -208,7 +208,7 @@
         },
         {
             "name": "PT_diapophytoene",
-            "description": "Prenyltransferase; Diapophytoene synthase",
+            "description": "Squalene/phytoene synthase superfamily; Diapophytoene synthase",
             "type": "PT_phytoene_like",
             "length": 270,
             "cutoff": 254,
@@ -227,7 +227,7 @@
         },
         {
             "name": "PT_hydroxysqualene",
-            "description": "Prenyltransferase; Hydroxysqualene synthase",
+            "description": "Squalene/phytoene synthase superfamily; Hydroxysqualene synthase",
             "type": "PT_phytoene_like",
             "length": 283,
             "cutoff": 100,
@@ -246,7 +246,7 @@
         },
         {
             "name": "PT_phytoene",
-            "description": "Prenyltransferase; Phytoene synthase",
+            "description": "Squalene/phytoene synthase superfamily; Phytoene synthase",
             "type": "PT_phytoene_like",
             "length": 296,
             "cutoff": 180,
@@ -265,7 +265,7 @@
         },
         {
             "name": "PT_PSPP",
-            "description": "Prenyltransferase; Presqualene diphosphate synthase",
+            "description": "Squalene/phytoene synthase superfamily; Presqualene diphosphate synthase",
             "type": "PT_phytoene_like",
             "length": 268,
             "cutoff": 212,
@@ -284,7 +284,7 @@
         },
         {
             "name": "PT_squalene",
-            "description": "Prenyltransferase; Squalene synthase",
+            "description": "Squalene/phytoene synthase superfamily; Squalene synthase",
             "type": "PT_phytoene_like",
             "length": 399,
             "cutoff": 252,
@@ -303,7 +303,7 @@
         },
         {
             "name": "PT_phytoene_like",
-            "description": "Prenyltransferase; Phytoene synthase like",
+            "description": "Squalene/phytoene synthase superfamily",
             "type": "PT_phytoene_like",
             "length": 308,
             "cutoff": 20,
@@ -355,7 +355,7 @@
         },
         {
             "name": "phytoene_synt",
-            "description": "Phytoene_synthase",
+            "description": "Squalene/phytoene synthase superfamily",
             "type": "PT_phytoene_like",
             "length": 269,
             "cutoff": 20,
