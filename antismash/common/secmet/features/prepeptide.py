@@ -3,7 +3,7 @@
 
 """ A class for representing RiPP prepeptides """
 
-from typing import Any, Dict, List, Optional, Type, TypeVar
+from typing import Any, Dict, List, Type, TypeVar
 
 
 from Bio.SeqFeature import SeqFeature
@@ -15,11 +15,9 @@ from .feature import Feature, FeatureLocation, Location, pop_locus_qualifier
 from ..locations import build_location_from_others, location_from_string
 from ..qualifiers.prepeptide_qualifiers import (
     DetailValue,
-    RiPPQualifier,
     check_details,
     details_from_qualifiers,
     details_to_qualifiers,
-    rebuild_qualifier,
 )
 
 T = TypeVar("T", bound="Prepeptide")
@@ -73,8 +71,6 @@ class Prepeptide(CDSMotif):  # pylint: disable=too-many-instance-attributes
 
         self.details = dict(details or {})
         check_details(self.details)
-
-        self.detailed_information: Optional[RiPPQualifier] = None
 
     @property
     def translation(self) -> str:
@@ -251,16 +247,11 @@ class Prepeptide(CDSMotif):  # pylint: disable=too-many-instance-attributes
         data["score"] = self.score
         data["locus_tag"] = self.locus_tag
         data["tool"] = self.tool
-        del data["detailed_information"]
-        if self.detailed_information:
-            data["detailed_info"] = self.detailed_information.to_biopython_qualifiers()
         return data
 
     @classmethod
     def from_json(cls, data: Dict[str, Any]) -> "Prepeptide":
         """ Rebuilds a Prepeptide instance from a JSON representation """
-        details = data.pop("detailed_info", None)
         data["location"] = location_from_string(data["location"])
         peptide = cls(**data)
-        peptide.detailed_information = rebuild_qualifier(details, peptide.peptide_class)
         return peptide
