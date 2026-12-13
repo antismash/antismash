@@ -1,0 +1,112 @@
+Example NCBI fungal contigs and ALL predicted boundaries
+Generated with: antismash --taxon fungi --boundaries-fungal
+Settings: MIN_LLR = 19
+
+1. Aspergillus terreus ATCC 20542
+--------------------------------------------
+Accession: JAAWWR010000005.1
+URL:       https://www.ncbi.nlm.nih.gov/nuccore/JAAWWR010000005.1
+Predicted boundaries: 5
+
+  [1] Anchor (core gene): HFD88_001006
+      Predicted span:     HFD88_001002 .. HFD88_001011 (10 genes)
+      Coordinates:        338546..363634
+      Predicted motif:    CGG-N1-CCG (inverted)
+      LLR:                23.17
+
+  [2] Anchor (core gene): HFD88_001639
+      Predicted span:     HFD88_001639 .. HFD88_001668 (30 genes)
+      Coordinates:        2067836..2145017
+      Predicted motif:    CCTTGC (linear)
+      LLR:                20.21
+
+  [3] Anchor (core gene): HFD88_001655
+      Predicted span:     HFD88_001653 .. HFD88_001671 (19 genes)
+      Coordinates:        2111386..2152357
+      Predicted motif:    CCTTGC (linear)
+      LLR:                28.77
+
+
+  [4] Anchor (core gene): HFD88_001663
+      Predicted span:     HFD88_001653 .. HFD88_001671 (19 genes)
+      Coordinates:        2111386..2152357
+      Predicted motif:    CCTTGC (linear)
+      LLR:                28.77
+
+
+  [5] Anchor (core gene): HFD88_001671  [EXPERIMENTALLY VALIDATED BGC: butyrolactone III]
+      Predicted span:     HFD88_001653 .. HFD88_001671 (19 genes)
+      Coordinates:        2111386..2152357
+      Predicted motif:    CCTTGC (linear)
+      LLR:                28.77
+
+
+2. Penicillium chrysogenum P2niaD18 (chromosome II)
+---------------------------------------------------
+Accession: CM002799.1
+URL:       https://www.ncbi.nlm.nih.gov/nuccore/CM002799.1
+Predicted boundaries: 7
+
+  [1] Anchor (core gene): EN45_067540
+      Predicted span:     EN45_067550 .. EN45_067680 (15 genes)
+      Coordinates:        5652662..5709619
+      Predicted motif:    CGG-N1-CCG (inverted)
+      LLR:                25.58
+
+  [2] Anchor (core gene): EN45_067600
+      Predicted span:     EN45_067550 .. EN45_067680 (15 genes)
+      Coordinates:        5652662..5709619
+      Predicted motif:    CGG-N1-CCG (inverted)
+      LLR:                25.58
+      Note:               Co-located core gene sharing the same predicted
+                          boundary as EN45_067540.
+
+  [3] Anchor (core gene): EN45_072320
+      Predicted span:     EN45_072280 .. EN45_072330 (6 genes)
+      Coordinates:        6943052..6955904
+      Predicted motif:    CGGTCC (linear)
+      LLR:                21.14
+
+  [4] Anchor (core gene): EN45_072330
+      Predicted span:     EN45_072280 .. EN45_072330 (6 genes)
+      Coordinates:        6943052..6955904
+      Predicted motif:    CGGTCC (linear)
+      LLR:                21.14
+
+
+  [5] Anchor (core gene): EN45_082630  [EXPERIMENTALLY VALIDATED BGC: penicillin G]
+      Predicted span:     EN45_082370 .. EN45_082680 (30 genes)
+      Coordinates:        9661489..9784180
+      Predicted motif:    CGG-N2-CCG (inverted)
+      LLR:                23.36
+
+  [6] Anchor (core gene): EN45_084120
+      Predicted span:     EN45_083920 .. EN45_084150 (22 genes)
+      Coordinates:        10107068..10161259
+      Predicted motif:    CCCCAC (linear)
+      LLR:                35.46
+
+  [7] Anchor (core gene): EN45_084210
+      Predicted span:     EN45_083920 .. EN45_084210 (28 genes)
+      Coordinates:        10107068..10184040
+      Predicted motif:    CCCCAC (linear)
+      LLR:                30.70
+
+
+3. Aspergillus nidulans FGSC A4 (chromosome IV)
+-----------------------------------------------
+Accession: BN001304.1
+URL:       https://www.ncbi.nlm.nih.gov/nuccore/BN001304
+Predicted boundaries: 2
+
+  [1] Anchor (core gene): ANIA_07071 (putative pkg / isocoumarin PKS cluster)
+      Predicted span:     ANIA_07071 .. ANIA_07060 (14 genes)
+      Coordinates:        1119809..1159010
+      Predicted motif:    CGG-N10-CCG (inverted)
+      LLR:                20.17
+
+  [2] Anchor (core gene): ANIA_07825  [EXPERIMENTALLY VALIDATED BGC: sterigmatocystin (aflatoxin pathway)]
+      Predicted span:     ANIA_11572 .. ANIA_07825 (26 genes)
+      Coordinates:        2677940..2733689
+      Predicted motif:    TCG-N5-CGA (inverted)
+      LLR:                29.25
