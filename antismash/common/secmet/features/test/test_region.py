@@ -12,7 +12,7 @@ from Bio.SeqRecord import SeqRecord
 from helperlibs.bio import seqio
 
 from antismash.common.secmet import FeatureLocation, Record
-from antismash.common.secmet.features import CandidateCluster, SubRegion, Region, Prepeptide
+from antismash.common.secmet.features import CandidateCluster, SubRegion, Region
 from antismash.common.secmet.features.region import helpers as region_helpers
 from antismash.common.secmet.features.subregion import SideloadedSubRegion
 from antismash.common.secmet.features.protocluster import SideloadedProtocluster
@@ -23,7 +23,6 @@ from antismash.common.secmet.test.helpers import (
     DummyProtocluster,
     DummyRecord,
     DummyRegion,
-    DummySubRegion,
 )
 
 
@@ -179,42 +178,6 @@ class TestRegion(unittest.TestCase):
         assert new.location.start == 3 - region.location.start
         assert new.location.end == 71 - region.location.start
         assert new.products == region.products
-
-    def test_prepeptide_adjustment(self):
-        dummy_record = Record(Seq("A"*400))
-        subregion = DummySubRegion(start=100, end=300)
-        dummy_record.add_subregion(subregion)
-        region = Region(subregions=[subregion])
-        dummy_record.add_region(region)
-
-        leader_seq = "LEADER"
-        core_seq = "CORE"
-        tail_seq = "TAIL"
-        translation = "".join([leader_seq, core_seq, tail_seq])
-
-        dummy_prepeptide = Prepeptide(FeatureLocation(200, 200 + len(translation) * 3, 1),
-                                      "dummy_class", core_seq, "locus", "dummy tool",
-                                      leader=leader_seq, tail=tail_seq)
-        dummy_record.add_feature(dummy_prepeptide)
-
-        with NamedTemporaryFile(suffix=".gbk") as output:
-            region.write_to_genbank(output.name)
-            bio = list(seqio.parse(output.name))[0]
-        assert len(bio.features) == 5  # region, subregion, leader, core, tail
-        found = False
-        for feature in bio.features:
-            tail = feature.qualifiers.get("tail_location")
-            leader = feature.qualifiers.get("leader_location")
-            # only the combined feature will have the leader and tail,
-            # the other two motifs created will be the features created for the tail and leader themselves
-            if tail and leader:
-                # the part locations should now be adjusted backwards 100 bases
-                start = dummy_prepeptide.start - region.start
-                end = dummy_prepeptide.end - region.start
-                assert leader == [f"[{start}:{start + len(leader_seq)  * 3}](+)"]
-                assert tail == [f"[{end - len(tail_seq) * 3}:{end}](+)"]
-                found = True
-        assert found, "prepeptide feature missing in conversion"
 
     def test_sideloaded(self):
         clusters = [create_protocluster(3, 20, "prodA"),

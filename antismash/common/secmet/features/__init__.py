@@ -14,7 +14,7 @@ from .feature import Feature, FeatureLocation, Location, SeqFeature
 from .gene import Gene
 from .module import Module
 from .pfam_domain import PFAMDomain
-from .prepeptide import Prepeptide
+from .prepeptide import PrepeptideCore
 from .protocluster import Protocluster
 from .region import Region
 from .source import Source

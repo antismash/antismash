@@ -18,11 +18,8 @@ from ..abstract import AbstractRegion
 from ..candidate_cluster import CandidateCluster
 from ...constants import get_structured_comment_key
 from ...locations import (
-    FeatureLocation,
     Location,
-    build_location_from_others,
     location_from_biopython,
-    location_from_string,
 )
 from ..protocluster import Protocluster
 from ..subregion import SubRegion
@@ -137,26 +134,6 @@ def _build_base_record(region: RegionData, record: SeqRecord) -> SeqRecord:
     return region_record
 
 
-def _adjust_motif(feature: SeqFeature, region: RegionData) -> None:
-    """ Adjusts a prepeptide/CDS motif to refer to coordinates relative to the
-        region start.
-
-        Arguments:
-            feature: the feature to adjust
-            region: the data of the relevant region
-    """
-    for qual in ["leader_location", "tail_location"]:
-        if qual not in feature.qualifiers:
-            continue
-        loc = location_from_string(feature.qualifiers[qual][0])
-        parts = []
-        for part in loc.parts:
-            new_start = part.start - region.start
-            new_end = part.end - region.start
-            parts.append(FeatureLocation(new_start, new_end, part.strand))
-        feature.qualifiers[qual] = [str(build_location_from_others(parts))]
-
-
 def _adjust_protocluster(feature: SeqFeature, protocluster: Protocluster,
                          region: RegionData, new_number: int, record_length: int,
                          ) -> None:
@@ -219,8 +196,6 @@ def _adjust_features(region: RegionData, region_record: SeqRecord, record: SeqRe
         elif feature.type == "subregion":
             new = str(int(feature.qualifiers["subregion_number"][0]) - first_subregion + 1)
             feature.qualifiers["subregion_number"] = [new]
-        elif feature.type == "CDS_motif":
-            _adjust_motif(feature, region)
 
 
 def write_to_genbank(region: RegionData, record: SeqRecord, handle: IO) -> None:

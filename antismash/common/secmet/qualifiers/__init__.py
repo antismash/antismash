@@ -8,5 +8,6 @@ from .asf import ActiveSiteFinderQualifier
 from .gene_functions import ECGroup, GeneFunction, GeneFunctionAnnotations
 from .go import GOQualifier
 from .nrps_pks import NRPSPKSQualifier
+from .prepeptide_qualifiers import RiPPAnnotation, RiPPAnnotations
 from .secmet import SecMetQualifier
 from .t2pks import T2PKSQualifier

@@ -19,7 +19,7 @@ from .features import (
     Gene,
     Module,
     PFAMDomain,
-    Prepeptide,
+    PrepeptideCore,
     Protocluster,
     Region,
     Source,

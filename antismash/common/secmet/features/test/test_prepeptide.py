@@ -2,18 +2,24 @@
 # A copy of GNU AGPL v3 should have been included in this software package in LICENSE.txt.
 
 # for test files, silence irrelevant and noisy pylint warnings
-# pylint: disable=use-implicit-booleaness-not-comparison,protected-access,missing-docstring,unbalanced-tuple-unpacking
+# pylint: disable=use-implicit-booleaness-not-comparison,protected-access,missing-docstring
 
-import json
 import unittest
 from io import StringIO
 
 from Bio import SeqIO
 from Bio.Seq import Seq
+from Bio.SeqFeature import SeqFeature
 from Bio.SeqRecord import SeqRecord
 
-from antismash.common.secmet import Prepeptide
-from antismash.common.secmet.locations import CompoundLocation, FeatureLocation
+from antismash.common.secmet import PrepeptideCore, Record
+from antismash.common.secmet.errors import SecmetInvalidInputError
+from antismash.common.secmet.locations import (
+    CompoundLocation,
+    FeatureLocation,
+    location_from_biopython,
+)
+from antismash.common.secmet.test.helpers import DummyCDS
 
 DETAILS = {
     "bridges": 2,
@@ -24,148 +30,182 @@ DETAILS = {
     "with_equals": "a=b",
     "empty": "",
     "spaced": " Central  ring:\tpyridine ",
-    "escapes": "100% \"quoted\" \u00e9 a%20b%",
+    "escapes": "100% \"quoted\" é a%20b%",
     "spaced_list": ["a b", "c", "d  e"],
     "long": "x" * 200,
     "long_list": [1234.5678 + i for i in range(30)],
 }
 
 
-def build_prepeptide(**kwargs):
+def build_core(**kwargs) -> PrepeptideCore:
     args = {
-        "location": FeatureLocation(5, 95),
-        "peptide_class": "test_class",
-        "core": "coreseq...",
+        "location": FeatureLocation(35, 65, 1),
+        "name": "loc_test_class",
         "locus_tag": "loc",
+        "protein_location": FeatureLocation(10, 20),
+        "peptide_class": "test_class",
+        "core": "CORESEQCOR",
         "tool": "test tool",
-        "leader": "leaderseq.",
-        "tail": "tailseq...",
     }
     args.update(kwargs)
-    return Prepeptide(**args)
+    return PrepeptideCore(**args)
+
+
+def convert(core: PrepeptideCore) -> SeqFeature:
+    features = core.to_biopython()
+    assert len(features) == 1
+    return features[0]
+
+
+class TestPrepeptideCore(unittest.TestCase):
+    def test_names(self):
+        core = build_core()
+        assert core.get_name() == "loc_test_class"
+        assert core.locus_tag == "loc"
+
+    def test_core(self):
+        core = build_core()
+        assert core.core == core.translation == "CORESEQCOR"
+
+    def test_invalid(self):
+        cases = [
+            {"name": ""},
+            {"peptide_class": ""},
+            {"tool": ""},
+            {"core": ""},
+            {"locus_tag": ""},
+            # the protein location doesn't match the core length
+            {"protein_location": FeatureLocation(10, 21)},
+        ]
+        for kwargs in cases:
+            with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
+                build_core(**kwargs)
+
+    def test_subclass_normalised(self):
+        assert build_core(peptide_subclass="Type-II").peptide_subclass == "Type II"
+
+
+class TestConversion(unittest.TestCase):
+    def test_round_trip(self):
+        old = build_core(
+            peptide_subclass="test subclass",
+            score=20.4,
+            monoisotopic_mass=6.7,
+            molecular_weight=0.5,
+            alternative_weights=[5.2, 6.7, 20.5],
+        )
+        bio = convert(old)
+        assert bio.type == "CDS_motif"
+        assert bio.qualifiers["prepeptide"] == ["core"]
+        assert bio.qualifiers["locus_tag"] == ["loc"]
+        assert bio.qualifiers["domain_id"] == ["loc_test_class"]
+        assert bio.qualifiers["translation"] == ["CORESEQCOR"]
+        for old_part in ["leader_sequence", "leader_location", "tail_sequence", "tail_location"]:
+            assert old_part not in bio.qualifiers
+
+        new = PrepeptideCore.from_biopython(bio)
+        assert isinstance(new, PrepeptideCore)
+        assert new.location == old.location
+        assert new.protein_location == old.protein_location
+        for attr in ["get_name", "locus_tag", "peptide_class", "core", "tool", "peptide_subclass",
+                     "score", "monoisotopic_mass", "molecular_weight", "alternative_weights"]:
+            old_value, new_value = getattr(old, attr), getattr(new, attr)
+            if attr == "get_name":
+                old_value, new_value = old_value(), new_value()
+            assert new_value == old_value, attr
+
+    def test_compound_location(self):
+        location = CompoundLocation([FeatureLocation(40, 50, 1), FeatureLocation(130, 150, 1)])
+        old = build_core(location=location)
+        new = PrepeptideCore.from_biopython(convert(old))
+        assert new.location == location
+
+    def test_not_a_core(self):
+        for value in ["leader", "tail", ""]:
+            bio = convert(build_core())
+            bio.qualifiers["prepeptide"] = [value]
+            with self.subTest(prepeptide=value), self.assertRaisesRegex(SecmetInvalidInputError,
+                                                                        "not a prepeptide core"):
+                PrepeptideCore.from_biopython(bio)
+
+    def test_missing_qualifier(self):
+        for qualifier in ["domain_id", "peptide", "aSTool", "molecular_weight"]:
+            bio = convert(build_core())
+            bio.qualifiers.pop(qualifier)
+            with self.subTest(qualifier=qualifier), self.assertRaisesRegex(SecmetInvalidInputError,
+                                                                           qualifier):
+                PrepeptideCore.from_biopython(bio)
 
 
 class TestDetails(unittest.TestCase):
     def test_none(self):
-        prepeptide = build_prepeptide()
-        assert prepeptide.details == {}
-        for feature in prepeptide.to_biopython():
-            assert "ripp_detail" not in feature.qualifiers
-        assert Prepeptide.from_biopython(prepeptide.to_biopython()[1]).details == {}
+        core = build_core()
+        assert core.details == {}
+        bio = convert(core)
+        assert "ripp_detail" not in bio.qualifiers
+        assert PrepeptideCore.from_biopython(bio).details == {}
 
     def test_invalid(self):
         for key in ["", "a=b", " a", "a b", "a\tb"]:
-            with self.assertRaises(ValueError):
-                build_prepeptide(details={key: 1})
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                build_core(details={key: 1})
         for value in [None, {"a": 1}, [[1]], [None], (1, 2)]:
-            with self.assertRaises(TypeError):
-                build_prepeptide(details={"key": value})
+            with self.subTest(value=value), self.assertRaises(TypeError):
+                build_core(details={"key": value})
 
-    def test_only_on_core(self):
-        leader, core, tail = build_prepeptide(details={"bridges": 3, "weights": [1.5, 2.5]}).to_biopython()
-        assert "ripp_detail" not in leader.qualifiers
-        assert "ripp_detail" not in tail.qualifiers
-        assert core.qualifiers["ripp_detail"] == ["bridges=3", "weights=[1.5,2.5]"]
-
-    def test_json_conversion(self):
-        data = json.loads(json.dumps(build_prepeptide(details=DETAILS).to_json()))
-        assert Prepeptide.from_json(data).details == DETAILS
+    def test_qualifiers(self):
+        bio = convert(build_core(details={"bridges": 3, "weights": [1.5, 2.5]}))
+        assert bio.qualifiers["ripp_detail"] == ["bridges=3", "weights=[1.5,2.5]"]
 
     def test_genbank_round_trip(self):
-        prepeptide = build_prepeptide(details=DETAILS)
         bio = SeqRecord(Seq("A" * 100), id="test", annotations={"molecule_type": "DNA"})
-        bio.features.extend(prepeptide.to_biopython())
+        bio.features.append(convert(build_core(details=DETAILS)))
         handle = StringIO()
         SeqIO.write([bio], handle, "genbank")
         # long values are wrapped by the writer, which must not change the values
         first_line = next(line for line in handle.getvalue().splitlines() if "long_list=" in line)
         assert "1263.5678" not in first_line
         handle.seek(0)
-        parsed = SeqIO.read(handle, "genbank")
-        core = next(feature for feature in parsed.features if feature.qualifiers.get("prepeptide") == ["core"])
-        details = Prepeptide.from_biopython(core).details
+        parsed = SeqIO.read(handle, "genbank").features[0]
+        # as when parsing a record, the location has to be converted first
+        parsed.location = location_from_biopython(parsed.location)
+        details = PrepeptideCore.from_biopython(parsed).details
         assert details == DETAILS
         assert list(details) == list(DETAILS)
         for key, value in details.items():
             assert type(value) is type(DETAILS[key]), key
 
     def test_malformed(self):
-        _, core, _ = build_prepeptide().to_biopython()
-        core.qualifiers["ripp_detail"] = ["no separator"]
+        bio = convert(build_core())
+        bio.qualifiers["ripp_detail"] = ["no separator"]
         with self.assertRaisesRegex(ValueError, "invalid ripp_detail"):
-            Prepeptide.from_biopython(core)
+            PrepeptideCore.from_biopython(bio)
 
 
-class TestConversion(unittest.TestCase):
-    def test_basic_conversion(self):
-        old = Prepeptide(
-            FeatureLocation(5, 95),
-            peptide_class="test_class",
-            core="coreseq...",
-            locus_tag="loc",
-            tool="test tool",
-            peptide_subclass="test_subclass",
-            score=20.4,
-            monoisotopic_mass=6.7,
-            molecular_weight=0.5,
-            alternative_weights=[5.2, 6.7, 20.5],
-            leader="leaderseq.",
-            tail="tailseq..."
-        )
-        leader, core, tail = old.to_biopython()
+class TestRecordInput(unittest.TestCase):
+    def setUp(self):
+        self.record = Record(Seq("A" * 200))
+        self.record.add_cds_feature(DummyCDS(start=5, end=95, locus_tag="loc"))
 
-        assert leader.location.start == 5
-        assert leader.location.end == 35
-        assert leader.qualifiers["prepeptide"] == ["leader"]
+    def test_core_added(self):
+        self.record.add_biopython_feature(convert(build_core()))
+        motifs = self.record.get_cds_motifs()
+        assert len(motifs) == 1
+        assert isinstance(motifs[0], PrepeptideCore)
+        assert motifs[0].get_name() == "loc_test_class"
 
-        assert core.location.start == 35
-        assert core.location.end == 65
-        assert core.qualifiers["prepeptide"] == ["core"]
-
-        assert tail.location.start == 65
-        assert tail.location.end == 95
-        assert tail.qualifiers["prepeptide"] == ["tail"]
-
-        with self.assertRaisesRegex(ValueError, "can only be reconstructed from core feature"):
-            Prepeptide.from_biopython(leader)
-        with self.assertRaisesRegex(ValueError, "can only be reconstructed from core feature"):
-            Prepeptide.from_biopython(tail)
-
-        new = Prepeptide.from_biopython(core)
-        assert isinstance(new, Prepeptide)
-        assert str(new.location) == str(old.location)
-        assert new.peptide_class == old.peptide_class
-        assert new.core == old.core
-        assert new.locus_tag == old.locus_tag
-        assert new.peptide_subclass == old.peptide_subclass
-        assert new.score == old.score
-        assert new.monoisotopic_mass == old.monoisotopic_mass
-        assert new.molecular_weight == old.molecular_weight
-        assert new.alternative_weights == old.alternative_weights
-        assert new.leader == old.leader
-        assert new.tail == old.tail
-
-    def test_compound_location(self):
-        old = Prepeptide(
-            CompoundLocation([FeatureLocation(10, 50, 1),
-                              FeatureLocation(130, 180, 1)],
-                             operator="join"),
-            peptide_class="test_class",
-            core="coreseq...",
-            locus_tag="loc",
-            tool="test tool",
-            leader="10chleader",
-            tail="10chartail"
-        )
-
-        leader, core, tail = old.to_biopython()
-        assert leader.location.start == 10
-        assert leader.location.end == 40
-        assert isinstance(core.location, CompoundLocation)
-        assert core.location.start == 40
-        assert core.location.end == 150
-        assert tail.location.start == 150
-        assert tail.location.end == 180
-
-        new = Prepeptide.from_biopython(core)
-        assert str(new.location) == str(old.location)
+    def test_legacy_discarded(self):
+        # older versions of antiSMASH wrote leaders and tails as separate motifs,
+        # and named cores by locus tag only
+        legacy_core = convert(build_core())
+        legacy_core.qualifiers.pop("domain_id")
+        legacy_core.qualifiers["leader_sequence"] = ["LEADER"]
+        legacy_parts = []
+        for part in ["leader", "tail"]:
+            feature = convert(build_core())
+            feature.qualifiers = {"prepeptide": [part], "locus_tag": ["loc"]}
+            legacy_parts.append(feature)
+        for feature in [legacy_core, *legacy_parts]:
+            with self.subTest(feature=feature.qualifiers):
+                self.record.add_biopython_feature(feature)
+                assert self.record.get_cds_motifs() == ()
