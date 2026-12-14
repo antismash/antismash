@@ -241,8 +241,8 @@ def write_data(entries: List[Entry], metadata: Metadata, version: str,
             None
     """
     assert base_path, "missing base output path"
-    if os.path.sep in args.version:
-        raise ValueError(f"Version contains path separators: {args.version}")
+    if os.path.sep in version:
+        raise ValueError(f"Version contains path separators: {version}")
 
     real_dir = os.path.join(base_path, version)
 
