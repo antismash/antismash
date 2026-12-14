@@ -1,18 +1,18 @@
 # License: GNU Affero General Public License v3 or later
 # A copy of GNU AGPL v3 should have been included in this software package in LICENSE.txt.
 
-""" A class for representing RiPP prepeptides """
+""" A class for representing the cores of RiPP prepeptides """
 
-from typing import Any, Dict, List, Type, TypeVar
-
+from collections import OrderedDict
+from collections.abc import Iterable
+from typing import Any, Self
 
 from Bio.SeqFeature import SeqFeature
 
-from ..constants import get_tool_name
 from ..errors import SecmetInvalidInputError
 from .cds_motif import CDSMotif
+from .domain import generate_protein_location_from_qualifiers
 from .feature import Feature, FeatureLocation, Location, pop_locus_qualifier
-from ..locations import build_location_from_others, location_from_string
 from ..qualifiers.prepeptide_qualifiers import (
     DetailValue,
     check_details,
@@ -20,238 +20,115 @@ from ..qualifiers.prepeptide_qualifiers import (
     details_to_qualifiers,
 )
 
-T = TypeVar("T", bound="Prepeptide")
 
+class PrepeptideCore(CDSMotif):
+    """ The core of a RiPP precursor, i.e. the part that becomes the mature product.
 
-class Prepeptide(CDSMotif):  # pylint: disable=too-many-instance-attributes
-    """ A class representing a prepeptide. Used for tracking a multi-feature
-        construction with a leader, core and tail. To allow for multiple types
-        of prepeptide (e.g. lanthi- or sacti-peptides), only the core must exist.
+        The precursor itself is the CDS feature named by the locus tag, which
+        also carries the rest of the precursor (leader, spacers, and tail) in
+        its RiPPQualifier. A precursor with multiple cores has a PrepeptideCore
+        for each of them.
     """
-    def __init__(self, location: Location, peptide_class: str, core: str, locus_tag: str,
-                 tool: str, peptide_subclass: str = None, score: float = 0., monoisotopic_mass: float = 0.,
-                 molecular_weight: float = 0., alternative_weights: List[float] = None,
-                 leader: str = "", tail: str = "", details: dict[str, DetailValue] | None = None) -> None:
+    __slots__ = ["alternative_weights", "details", "molecular_weight",
+                 "monoisotopic_mass", "peptide_class", "peptide_subclass"]
+
+    def __init__(self, location: Location, *, name: str, locus_tag: str,
+                 protein_location: FeatureLocation, peptide_class: str, core: str, tool: str,
+                 peptide_subclass: str | None = None, score: float = 0.,
+                 monoisotopic_mass: float = 0., molecular_weight: float = 0.,
+                 alternative_weights: Iterable[float] = (),
+                 details: dict[str, DetailValue] | None = None,
+                 ) -> None:
         """
             Arguments:
+                location: the location of the core
+                name: the name of the core, e.g. 'nisA_lanthipeptide'
+                locus_tag: the name of the precursor CDS feature
+                protein_location: the location of the core within the precursor translation
                 peptide_class: the kind of prepeptide, e.g. 'lanthipeptide', 'thiopeptide'
                 core: the sequence of the core
-                locus_tag: the locus tag to use for the feature
-                tool: the name of the tool responsible for creating the prepeptide
-                prepeptide_subclass: the subclass of the prepeptide, e.g. 'Type II'
-                score: the prepeptide score
-                monoisotopic_mass: the monoisotopic mass of the prepeptide
-                molecular_weight: the molecular weight of the prepeptide
-                alternative_weights: a list of alternative weights for the prepeptide
-                leader: the sequence of the leader, if it exists
-                tail: the sequence of the tail, if it exists
-                details: type-specific details of the prepeptide, e.g. the number of bridges
+                tool: the name of the tool responsible for creating the core
+                peptide_subclass: the subclass of the prepeptide, e.g. 'Type II'
+                score: the precursor score
+                monoisotopic_mass: the monoisotopic mass of the mature core
+                molecular_weight: the molecular weight of the mature core
+                alternative_weights: alternative weights for the mature core
+                details: type-specific details of the core, e.g. the number of bridges
         """
         if not tool:
             raise ValueError("tool must not be empty or None")
-        super().__init__(location, locus_tag, protein_location=FeatureLocation(0, len(location)), tool=tool)
-        for arg in [peptide_class, core, leader, tail]:
-            assert isinstance(arg, str), type(arg)
-        self._leader = leader
-        if not core:
-            raise ValueError("Prepeptides must have a core")
-        self._core = core
-        self._tail = tail
-        self.locus_tag = locus_tag
+        super().__init__(location, locus_tag, protein_location=protein_location, tool=tool)
+        if not name:
+            raise ValueError("prepeptide cores must have a name")
+        if not peptide_class:
+            raise ValueError("prepeptide cores must have a peptide class")
+        if len(protein_location) != len(core):
+            raise ValueError(f"protein location {protein_location} doesn't match core length {len(core)}")
+        self.domain_id = name
+        self.translation = core
+        self.score = score
         self.peptide_class = peptide_class
         if peptide_subclass:
             peptide_subclass = peptide_subclass.replace("-", " ")  # "Type-II" > "Type II"
         self.peptide_subclass = peptide_subclass
-        self.score: float = float(score)
         self.monoisotopic_mass = float(monoisotopic_mass)
         self.molecular_weight = float(molecular_weight)
-        self.alternative_weights: List[float] = []
-        if alternative_weights is not None:
-            self.alternative_weights = [float(weight) for weight in alternative_weights]
+        self.alternative_weights = [float(weight) for weight in alternative_weights]
 
         self.details = dict(details or {})
         check_details(self.details)
 
     @property
-    def translation(self) -> str:
-        return self._leader + self._core + self._tail
-
-    @translation.setter
-    def translation(self, translation: str) -> None:
-        raise AttributeError("Cannot assign to translation in a Prepeptide")
-
-    @property
-    def leader(self) -> str:
-        """ The leader sequence of the prepeptide """
-        return self._leader
-
-    @leader.setter
-    def leader(self, leader: str) -> None:
-        assert isinstance(leader, str)
-        self._leader = leader
-
-    @property
     def core(self) -> str:
-        """ The core sequence of the prepeptide """
-        return self._core
+        """ The core sequence """
+        return self.translation
 
-    @core.setter
-    def core(self, core: str) -> None:
-        assert isinstance(core, str)
-        self._core = core
-
-    @property
-    def tail(self) -> str:
-        """ The tail sequence of the prepeptide """
-        return self._tail
-
-    @tail.setter
-    def tail(self, tail: str) -> None:
-        assert isinstance(tail, str)
-        self._tail = tail
-
-    def get_name(self) -> str:
-        """ Returns the locus tag of the parent CDS.
-
-            Uses the same function name as the CDSFeature for consistency.
-        """
-        assert isinstance(self.locus_tag, str) and self.locus_tag
-        return self.locus_tag
-
-    def to_biopython(self, qualifiers: Dict[str, List] = None) -> List[SeqFeature]:
-        """ Generates up to three SeqFeatures, depending if leader and tail exist.
-            Any qualifiers given will be used as a base for all SeqFeatures created.
-        """
-        # calculate locations
-        get_sub = self.get_sub_location_from_protein_coordinates
-        total_length = len(self.location) // 3
-        if self._leader:
-            leader_location = get_sub(0, len(self._leader))
-        core_location = get_sub(len(self._leader), total_length - len(self._tail))
-        if self._tail:
-            tail_location = get_sub(total_length - len(self._tail), total_length)
-
-        # build features
-        features = []
-        if self.leader:
-            leader_qualifiers = {
-                "prepeptide": ["leader"],
-                "note": [
-                    f"peptide class: {self.peptide_class}",
-                    f"predicted sequence: {self.leader}",
-                ],
-                "locus_tag": [self.locus_tag],
-                "aSTool": [self.tool],
-                "tool": [get_tool_name()],
-            }
-            leader = SeqFeature(leader_location, type=self.type)
-            leader.qualifiers.update(leader_qualifiers)
-            leader.translation = self.leader
-            features.append(leader)
-
-        # use provided qualifiers, if exists
-        if not qualifiers:
-            qualifiers = {'note': []}
-        if 'note' not in qualifiers:
-            qualifiers['note'] = []
-        core = SeqFeature(core_location, type=self.type, qualifiers=qualifiers)
-        core.qualifiers.update({
-            "prepeptide": ["core"],
-            "locus_tag": [self.locus_tag],
-            "peptide": [self.peptide_class],
-            "predicted_class": [self.peptide_subclass],
-            "score": [f"{self.score:.2f}"],
-            "molecular_weight": [f"{self.molecular_weight:.1f}"],
-            "monoisotopic_mass": [f"{self.monoisotopic_mass:.1f}"],
-            "core_sequence": [self._core],
-            "aSTool": [self.tool],
-            "tool": [get_tool_name()],
-        })
-        if self._leader:
-            core.qualifiers.update({
-                "leader_sequence": [self._leader],
-                "leader_location": [str(leader_location)],
-            })
-        if self._tail:
-            core.qualifiers.update({
-                "tail_sequence": [self._tail],
-                "tail_location": [str(tail_location)],
-            })
+    def to_biopython(self, qualifiers: dict[str, list[str]] | None = None) -> list[SeqFeature]:
+        mine: dict[str, list[str]] = OrderedDict()
+        mine["prepeptide"] = ["core"]
+        mine["peptide"] = [self.peptide_class]
+        if self.peptide_subclass:
+            mine["predicted_class"] = [self.peptide_subclass]
+        mine["molecular_weight"] = [f"{self.molecular_weight:.1f}"]
+        mine["monoisotopic_mass"] = [f"{self.monoisotopic_mass:.1f}"]
         if self.alternative_weights:
-            weights = map(lambda x: f"{x:0.1f}", self.alternative_weights)
-            core.qualifiers['alternative_weights'] = list(weights)
-        core.qualifiers.update(details_to_qualifiers(self.details))
-
-        features.append(core)
-
-        if self.tail:
-            tail = SeqFeature(tail_location, type="CDS_motif")
-            tail.translation = self.tail
-            tail.qualifiers['locus_tag'] = [self.locus_tag]
-            tail.qualifiers['note'] = ['tail peptide', self.peptide_class]
-            tail.qualifiers['prepeptide'] = ['tail']
-            tail.qualifiers['aSTool'] = [self.tool]
-            tail.qualifiers["tool"] = [get_tool_name()]
-            features.append(tail)
-
-        return features
+            mine["alternative_weights"] = [f"{weight:.1f}" for weight in self.alternative_weights]
+        mine.update(details_to_qualifiers(self.details))
+        if qualifiers:
+            mine.update(qualifiers)
+        return super().to_biopython(mine)
 
     @classmethod
-    def from_biopython(cls: Type[T], bio_feature: SeqFeature, feature: T = None,
-                       leftovers: Dict[str, Any] = None, record: Any = None) -> T:
+    def from_biopython(cls, bio_feature: SeqFeature, feature: Self | None = None,
+                       leftovers: dict[str, list[str]] | None = None, record: Any = None) -> Self:
         if leftovers is None:
             leftovers = Feature.make_qualifiers_copy(bio_feature)
 
-        section = leftovers.pop("prepeptide", [""])[0]
-        if not section:
-            raise SecmetInvalidInputError(f"cannot reconstruct Prepeptide from biopython feature {bio_feature}")
-        if section != "core":
-            raise SecmetInvalidInputError("Prepeptide can only be reconstructed from core feature")
-        alt_weights = [float(weight) for weight in leftovers.pop("alternative_weights", [])]
-        leader = leftovers.pop("leader_sequence", [""])[0]
-        locations = [bio_feature.location]
-        if leader:
-            leader_location = location_from_string(leftovers.pop("leader_location")[0])
-            locations.insert(0, leader_location)
-        tail = leftovers.pop("tail_sequence", [""])[0]
-        if tail:
-            tail_location = location_from_string(leftovers.pop("tail_location")[0])
-            locations.append(tail_location)
-
-        location = build_location_from_others(locations)
-        locus = pop_locus_qualifier(leftovers, allow_missing=False)
-        assert locus
-
-        return cls(
-            location,
-            leftovers.pop("peptide")[0],
-            leftovers.pop("core_sequence")[0],
-            locus,
-            leftovers.pop("aSTool")[0],
-            leftovers.pop("predicted_class")[0],
-            float(leftovers.pop("score")[0]),
-            float(leftovers.pop("monoisotopic_mass")[0]),
-            float(leftovers.pop("molecular_weight")[0]),
-            alt_weights, leader, tail,
-            details=details_from_qualifiers(leftovers),
-        )
-
-    def to_json(self) -> Dict[str, Any]:
-        """ Converts the qualifier to a dictionary for storing in JSON results.
-        """
-        data = dict(vars(self))
-        for var in ["_tail", "_core", "_leader"]:
-            data[var.replace("_", "")] = data[var]
-            del data[var]
-        data["location"] = str(self.location)
-        data["score"] = self.score
-        data["locus_tag"] = self.locus_tag
-        data["tool"] = self.tool
-        return data
-
-    @classmethod
-    def from_json(cls, data: Dict[str, Any]) -> "Prepeptide":
-        """ Rebuilds a Prepeptide instance from a JSON representation """
-        data["location"] = location_from_string(data["location"])
-        peptide = cls(**data)
-        return peptide
+        if leftovers.pop("prepeptide", [""])[0] != "core":
+            raise SecmetInvalidInputError(f"not a prepeptide core feature: {bio_feature}")
+        try:
+            # the parent classes take care of the name and translation qualifiers
+            name = leftovers["domain_id"][0].replace(" ", "")
+            core = leftovers["translation"][0]
+            protein_location = generate_protein_location_from_qualifiers(leftovers, record)
+            locus_tag = pop_locus_qualifier(leftovers)
+            assert locus_tag
+            new = cls(
+                bio_feature.location,
+                name=name,
+                locus_tag=locus_tag,
+                protein_location=protein_location,
+                peptide_class=leftovers.pop("peptide")[0],
+                core=core,
+                tool=leftovers.pop("aSTool")[0],
+                peptide_subclass=leftovers.pop("predicted_class", [None])[0],
+                monoisotopic_mass=float(leftovers.pop("monoisotopic_mass")[0]),
+                molecular_weight=float(leftovers.pop("molecular_weight")[0]),
+                alternative_weights=map(float, leftovers.pop("alternative_weights", [])),
+                details=details_from_qualifiers(leftovers),
+            )
+        except KeyError as err:
+            raise SecmetInvalidInputError(f"prepeptide core missing qualifier {err}: {bio_feature}")
+        updated = super().from_biopython(bio_feature, new, leftovers, record=record)
+        assert isinstance(updated, cls)
+        return updated

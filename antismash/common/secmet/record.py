@@ -47,7 +47,7 @@ from .features import (
     Gene,
     Module,
     PFAMDomain,
-    Prepeptide,
+    PrepeptideCore,
     Protocluster,
     Region,
     Source,
@@ -640,9 +640,9 @@ class Record:
         self._cds_by_location[location_key] = cds_feature
         self._cds_by_name[cds_feature.get_name()] = cds_feature
 
-    def add_cds_motif(self, motif: Union[CDSMotif, Prepeptide]) -> None:
+    def add_cds_motif(self, motif: Union[CDSMotif, PrepeptideCore]) -> None:
         """ Add the given CDSMotif to the record """
-        assert isinstance(motif, (CDSMotif, Prepeptide)), f"{type(motif)}, {motif.type}"
+        assert isinstance(motif, (CDSMotif, PrepeptideCore)), f"{type(motif)}, {motif.type}"
         ensure_valid_locations([motif], self.is_circular(), len(self))
         self._cds_motifs.append(motif)
         assert motif.get_name(), f"motif {motif} has no identifiers"
@@ -651,7 +651,7 @@ class Record:
                 f"multiple Domain features have the same name for mapping: {motif.get_name()}"
             )
         self._domains_by_name[motif.get_name()] = motif
-        if isinstance(motif, Prepeptide):
+        if isinstance(motif, PrepeptideCore):
             assert motif.tool is not None
 
     def add_pfam_domain(self, pfam_domain: PFAMDomain) -> None:
@@ -747,7 +747,7 @@ class Record:
             self.add_cds_feature(feature)
         elif isinstance(feature, Gene):
             self.add_gene(feature)
-        elif isinstance(feature, (CDSMotif, Prepeptide)):
+        elif isinstance(feature, (CDSMotif, PrepeptideCore)):
             self.add_cds_motif(feature)
         elif isinstance(feature, PFAMDomain):
             self.add_pfam_domain(feature)
@@ -774,12 +774,12 @@ class Record:
             # discard this, as info contained in it is in "protocluster" features
             pass
         elif feature.type == CDSMotif.FEATURE_TYPE:
-            # skip component parts of prepeptides and regenerate from the core
             prepeptide = feature.qualifiers.get("prepeptide", [""])[0]
             if prepeptide:
-                if prepeptide != "core":
-                    return
-                self.add_cds_motif(Prepeptide.from_biopython(feature, record=self))
+                # leader and tail motifs, along with cores without a name, are
+                # from older versions of antiSMASH and are discarded
+                if prepeptide == "core" and "domain_id" in feature.qualifiers:
+                    self.add_cds_motif(PrepeptideCore.from_biopython(feature, record=self))
                 return
             motif = CDSMotif.from_biopython(feature, record=self)
             if not motif.domain_id and not motif.created_by_antismash:
@@ -898,7 +898,6 @@ class Record:
         for bio in hl_seqio.parse(filepath):
             records.append(Record.from_biopython(bio, taxon))
         return records
-
 
     def _link_cds_to_parent(self, cds: CDSFeature) -> None:
         """ connect the given CDS to any collection that contains it, if any """
@@ -1026,7 +1025,6 @@ class Record:
             self.add_region(Region(candidates, subs))
 
         return regions_added
-
 
     def extend_location(self, location: Location, distance: int, connect_result: bool = True,
                         ) -> Location:

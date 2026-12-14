@@ -14,6 +14,7 @@ from antismash.common.secmet.qualifiers import (
     GeneFunction,
     GeneFunctionAnnotations,
     NRPSPKSQualifier,
+    RiPPAnnotations,
     SecMetQualifier,
 )
 
@@ -144,7 +145,7 @@ class CDSFeature(Feature):
     """ A feature representing a single CDS/gene. """
     __slots__ = ["_translation", "protein_id", "locus_tag", "gene", "product",
                  "transl_table", "_sec_met", "_gene_functions", "_modules",
-                 "unique_id", "_nrps_pks", "motifs", "region"]
+                 "unique_id", "_nrps_pks", "_ripp", "motifs", "region"]
     FEATURE_TYPE = "CDS"
 
     def __init__(self, location: Location, translation: str, locus_tag: str = None,
@@ -175,6 +176,7 @@ class CDSFeature(Feature):
         self.transl_table = int(translation_table)
         self._sec_met = SecMetQualifier()
         self._nrps_pks = NRPSPKSQualifier(self.location.strand)
+        self._ripp = RiPPAnnotations()
 
         self._modules: List[Module] = []
         self.motifs: List[CDSMotif] = []
@@ -218,6 +220,17 @@ class CDSFeature(Feature):
         if qualifier is not None and not isinstance(qualifier, NRPSPKSQualifier):
             raise TypeError("CDSFeature.nrps_pks can only be set to an instance of NRPSPKSQualifier")
         self._nrps_pks = qualifier
+
+    @property
+    def ripp(self) -> RiPPAnnotations:
+        """ The qualifier containing RiPP precursor information for the CDS """
+        return self._ripp
+
+    @ripp.setter
+    def ripp(self, qualifier: RiPPAnnotations) -> None:
+        if not isinstance(qualifier, RiPPAnnotations):
+            raise TypeError("CDSFeature.ripp can only be set to an instance of RiPPAnnotations")
+        self._ripp = qualifier
 
     @property
     def translation(self) -> str:
@@ -339,6 +352,7 @@ class CDSFeature(Feature):
         if gene_functions:
             feature.gene_functions.add_from_qualifier(gene_functions)
         feature.nrps_pks.add_from_qualifier(leftovers.pop("NRPS_PKS", []))
+        feature.ripp = RiPPAnnotations.from_qualifiers(leftovers)
 
         # grab parent optional qualifiers
         super().from_biopython(bio_feature, feature=feature, leftovers=leftovers, record=record)
@@ -362,6 +376,7 @@ class CDSFeature(Feature):
             mine["sec_met_domain"] = list(map(str, self.sec_met))
         if self.nrps_pks:
             mine["NRPS_PKS"] = list(map(str, self.nrps_pks))
+        mine.update(self.ripp.to_qualifiers())
         # respect qualifiers given to us
         if qualifiers:
             mine.update(qualifiers)
@@ -384,4 +399,5 @@ class CDSFeature(Feature):
         self.sec_met = SecMetQualifier()
         self.gene_functions.clear()
         self.nrps_pks = NRPSPKSQualifier(self.location.strand)
+        self.ripp = RiPPAnnotations()
         self._modules.clear()
