@@ -35,7 +35,7 @@ install_requires = [
 ]
 
 tests_require = [
-    'pytest >= 7.2.0, < 8',
+    'pytest >= 9.2.0, < 10',
     'coverage',
     'pylint == 3.0.2',
     'mypy == 1.17.1',  # for consistent type checking
