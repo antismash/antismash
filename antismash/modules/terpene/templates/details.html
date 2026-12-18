@@ -89,11 +89,26 @@
               {{collapser_start(target=cds, level="cds")}}
               {% for pred in domain_preds %}
                <div>
-                <strong>Domain {{ loop.index }}</strong>
+                <strong>
+                  Domain {{ loop.index }}
+                  {% if not pred.complete %}
+                   (incomplete)
+                  {% endif %}
+                </strong>
                   ({{ "{:,d}".format(pred.start+1)}}  - {{ "{:,d}".format(pred.end) }} aa): {{ get_domain_description(pred) }}
                 {% if format_subtype(pred) != "none" or pred.reactions %}
-                  {{collapser_start(cds, level="cds")}}
+                  {% if pred.complete %}
+                    {{collapser_start(cds, level="cds")}}
+                  {% else %}
+                    {{collapser_start(cds, level="none")}}
+                  {% endif %}
                   <div class="domain-details">
+                    {% if not pred.complete %}
+                      <span>
+                      <img src="images/triangle-exclamation-solid-full.svg" alt="warning-icon" style="vertical-align: text-bottom;">
+                      Domain is likely incomplete (pHMM coverage {{ pred.get_completeness_percentage() }})<br>
+                      </span>
+                    {% endif %}
                     <span> Predicted activity:</span> {{ pred.get_activity() }}
                     {% if pred.motif_results %}
                       {{collapser_start(cds, level="cds")}}
