@@ -53,11 +53,11 @@ COMPARIPPSON_DBS = {
         "version": "4.0",
     },
     "mibig": {
-        "archive_hash": "cadeb37aaea894bb68833d672a853c0ae515644b0faf9107a2b45becae9ff2e5",
-        "fasta_hash": "f5ece2ed3880e40b849aa999ed76445d796a71b97681021343b2a83ccf0dfde0",
-        "metadata_hash": "4c591dae7be95622870530a2d911698350fceb951eba4d13121c5dc70923e365",
-        "url": "https://dl.secondarymetabolites.org/releases/comparippson/mibig_4.0.tar.xz",
-        "version": "4.0",
+        "archive_hash": "e693718dac01b36142aa3335ef9b53b09eaf2802330e60d027c9c6d94ee55360",
+        "fasta_hash": "0fb2f4214d571d88094ddf06118cd98c8c26eed931992119fa19c070789b3f54",
+        "metadata_hash": "59bf4f10ae8d9fa7cdf18420bd739cdfadaab7728586478a49c0f369c31de91c",
+        "url": "https://dl.secondarymetabolites.org/releases/comparippson/mibig_5.0.tar.xz",
+        "version": "5.0",
     },
 }
 
