@@ -38,9 +38,9 @@ KCB_FASTA_CHECKSUM = "228d525145db65bff27ac494e296fb49b818deb200fd3e487df6d1e8ae
 
 CLUSTERCOMPARE_DBS = {
     "mibig": {
-        "url": "https://dl.secondarymetabolites.org/releases/clustercompare/cc_mibig_4.0.tar.xz",
-        "archive": "df009291f71d313d0e98260d1e9baae42db4efe1972d4fef502fd05355062ff5",
-        "fasta": "6cad44254d8ad7e2e735fcd15eb2e40b526150db62d8dff68001e533c5aa22d2",
+        "url": "https://dl.secondarymetabolites.org/releases/clustercompare/cc_mibig_5.0.tar.xz",
+        "archive": "a7a703b2f48cbdc6500cd47e8bd558478c2be616228a7e2c9fc5608c301d1516",
+        "fasta": "c0c3d65ec822ec3d557b692271c6f879426fcef53ada7edab074ac3d787c3e86",
     },
 }
 
