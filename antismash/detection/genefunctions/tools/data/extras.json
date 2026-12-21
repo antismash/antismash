@@ -2,7 +2,7 @@
     "entries": [
         {
             "identifier": "StrR_like",
-            "description": "StrR-like pathway specfic regulators",
+            "description": "StrR-like pathway specific regulators",
             "function": "regulatory",
             "cutoff": 150,
             "source": "doi.org/10.3390/antibiotics13020115"
@@ -60,6 +60,13 @@
             "subfunctions": ["sulfotransferase"],
             "cutoff": 23.2,
             "source": "Pfam PF19798.2"
+        },
+        {
+            "identifier": "PimM_like",
+            "description": "PimM-like PAS-LuxR family transcriptional regulator",
+            "function": "regulatory",
+            "cutoff": 160,
+            "source": "https://github.com/Sam-Will/PimM_regulator_hmm"
         }
     ]
 }
