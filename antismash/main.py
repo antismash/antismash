@@ -38,7 +38,7 @@ from antismash.detection import DetectionStage
 from antismash.support import genefinding
 from antismash.custom_typing import AntismashModule
 
-__version__ = "8.dev"
+__version__ = "9.dev"
 
 
 class _Modules:
