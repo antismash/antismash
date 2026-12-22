@@ -127,7 +127,7 @@ def format_domain_types(domain_preds: list[DomainPrediction]) -> str:
     """
     types = []
     for domain_pred in domain_preds:
-        types.append(domain_pred.domain_type)
+        types.append(domain_pred.short_name)
     return " + ".join(types)
 
 
