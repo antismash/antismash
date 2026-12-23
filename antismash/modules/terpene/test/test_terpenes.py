@@ -21,6 +21,7 @@ from antismash.modules.terpene.data_loader import (
     Reaction,
     Relationship,
     TerpeneHMM,
+    load_hmm_lengths,
     load_hmm_properties,
     load_relationships,
 )
@@ -40,6 +41,7 @@ from antismash.modules.terpene import (
 from antismash.modules.terpene.terpene_analysis import _MAIN_PROFILES_PATH
 
 _hmm_properties = load_hmm_properties()
+_hmm_lengths = load_hmm_lengths(_hmm_properties)
 _relationships = load_relationships(_hmm_properties)
 
 
@@ -62,10 +64,10 @@ class DummyCompoundGroup(CompoundGroup):
 
 class DummyDomainPrediction(DomainPrediction):
     def __init__(self, domain_type="T1TS", subtypes=None, start=1, end=200, reactions=None,
-                 motif_results=None, activity=Activity.UNKNOWN,
+                 motif_results=None, activity=Activity.UNKNOWN, completeness=0.0,
                  ):
         super().__init__(domain_type, subtypes or tuple(), start, end, reactions or tuple(),
-                         motif_results or tuple(), activity
+                         motif_results or tuple(), activity, completeness
                          )
 
 
@@ -119,7 +121,7 @@ def build_dummy_reaction(substrates=(EXISTING_COMPOUND_GROUPS["GFPP"],),
 def build_dummy_domain():
     return DomainPrediction(domain_type="T1TS", subtypes=("T1TS_Bas_a",),
                             start=1, end=200, reactions=(build_dummy_reaction(),),
-                            motif_results=tuple(), activity=Activity.UNKNOWN)
+                            motif_results=tuple(), activity=Activity.UNKNOWN, completeness=1.0)
 
 
 def build_dummy_cds_preds():
@@ -383,10 +385,27 @@ class TestAnalysis(TestCase):
         assert [result.canonical_hit for result in results] == [True, False]
         assert [result.sequence for result in results] == ["DDIVD", None]
 
+    def test_hit_completeness(self):
+        hmm_lengths = {"T1TS": 100}
+
+        hmm_result = DummyHMMResult(label="T1TS", hit_start=0, hit_end=50)
+        completeness = terpene_analysis.hit_completeness(hmm_result, hmm_lengths)
+        assert completeness == 0.5
+
+        hmm_result = DummyHMMResult(label="T1TS", hit_start=0, hit_end=100)
+        completeness = terpene_analysis.hit_completeness(hmm_result, hmm_lengths)
+        assert completeness == 1.0
+
+    def test_domain_complete(self):
+        domain_pred = DummyDomainPrediction(completeness=0.4)
+        assert domain_pred.complete
+        domain_pred = DummyDomainPrediction(completeness=0.39)
+        assert not domain_pred.complete
+
     def test_get_domain_prediction(self):
         hmm_results = [DummyHMMResult(label="T1TS", start=1, end=50),
                        DummyHMMResult(label="T1TS_ARIS", start=30, end=100)]
-        domain_pred = terpene_analysis.get_domain_prediction(hmm_results, _hmm_properties, _relationships, "A"*100)
+        domain_pred = terpene_analysis.get_domain_prediction(hmm_results, _hmm_lengths, _hmm_properties, _relationships, "A"*100)
 
         assert domain_pred.domain_type == "T1TS"
         assert domain_pred.subtypes == ("T1TS_ARIS",)
@@ -398,18 +417,23 @@ class TestAnalysis(TestCase):
     def test_ambiguous_multiple_types(self):
         hmm_results = [DummyHMMResult(label="T1TS", start=1, end=50),
                         DummyHMMResult(label="T2TS", start=30, end=100)]
-        domain_pred = terpene_analysis.get_domain_prediction(hmm_results, _hmm_properties, _relationships, "A"*100)
+        domain_pred = terpene_analysis.get_domain_prediction(hmm_results, _hmm_lengths, _hmm_properties, _relationships, "A"*100)
         assert domain_pred.domain_type == "ambiguous"
         assert domain_pred.subtypes == tuple()
 
     def test_get_cds_predictions(self):
-        hmm_results_per_cds = {"cds1": [DummyHMMResult(label="T1TS", start=1, end=5, bitscore=300)]}
-        cds_preds = terpene_analysis.get_cds_predictions(hmm_results_per_cds, {"T1TS": DummyTerpeneHMM(domain_type="T1TS"),
-                                                                               "T1TS_KS": DummyTerpeneHMM(domain_type="T1TS_KS")},
+        hmm_results_per_cds = {"cds1": [DummyHMMResult(label="T1TS", start=1, end=5, bitscore=300,
+                                                       hit_start=0, hit_end=8)]}
+        hmm_lengths = {"T1TS": 100}
+        hmm_properties = {"T1TS": DummyTerpeneHMM(domain_type="T1TS"),
+                          "T1TS_KS": DummyTerpeneHMM(domain_type="T1TS_KS")}
+        cds_preds = terpene_analysis.get_cds_predictions(hmm_results_per_cds, hmm_lengths,
+                                                         hmm_properties,
                                                          _relationships, {"cds1": DummyCDS()})
         assert cds_preds == {"cds1": [DomainPrediction(domain_type="T1TS", subtypes=tuple(),
                                                        start=1, end=5, reactions=tuple(),
                                                        motif_results=tuple(), activity=Activity.UNKNOWN,
+                                                       completeness=0.08,
                                                        )]}
 
     def test_get_cluster_prediction(self):

@@ -9,7 +9,12 @@ from typing import Iterable
 from collections import defaultdict
 
 from antismash.common import fasta, path
-from antismash.common.hmmscan_refinement import HMMResult, QueryResult, gather_by_query, remove_incomplete
+from antismash.common.hmmscan_refinement import (
+    HMMResult,
+    QueryResult,
+    gather_by_query,
+    merge_domain_list,
+)
 from antismash.common.secmet import Record, Protocluster, CDSFeature
 from antismash.common.subprocessing.hmmpfam import run_hmmpfam2
 from antismash.common.subprocessing.hmmscan import run_hmmscan
@@ -54,9 +59,11 @@ def run_terpene_hmmscan(cds_features: Iterable[CDSFeature]) -> list[QueryResult]
     return hmmscan_results
 
 
-def filter_incomplete(hmmscan_results: list[QueryResult], hmm_lengths: dict[str, int]
-                      ) -> dict[str, list[HMMResult]]:
-    """ Removes incomplete fragments
+def refine_terpene_hits(hmmscan_results: list[QueryResult], hmm_lengths: dict[str, int]
+                        ) -> dict[str, list[HMMResult]]:
+    """ Refines the results of a terpene hmmscan by merging fragments of the same domain.
+        Overlapping hits are not removed at this stage, as these may be
+        specific subtypes of the same domain.
 
         Arguments:
             hmmscan_results: a list of QueryResult objects from Bio's SearchIO
@@ -69,7 +76,10 @@ def filter_incomplete(hmmscan_results: list[QueryResult], hmm_lengths: dict[str,
     refined_results = {}
     for cds, results in results_by_id.items():
         refined = sorted(list(results), key=lambda result: result.query_start)
-        refined = remove_incomplete(refined, hmm_lengths)
+        refined = merge_domain_list(refined, hmm_lengths,
+                                    preserve_unmerged=True,
+                                    check_hit_overlap=True,
+                                    allowed_hit_overlap=20)
         if refined:
             refined_results[cds] = refined
     return refined_results
@@ -277,7 +287,25 @@ def get_domain_activity(motif_results: tuple[MotifResult, ...]) -> Activity:
     return Activity.INACTIVE
 
 
+def hit_completeness(hmm_result: HMMResult, hmm_lengths: dict[str, int]) -> float:
+    """ Calculates hit completeness based on the length of the hit compared to
+        the length of the corresponding hmm.
+
+        Arguments:
+            hmm_result: a HMMResult object
+            hmm_lengths: a dictionary of hmm names to hmm lengths
+
+        Returns:
+            a float between 0 and 1 representing the completeness of the hit
+    """
+    assert hmm_result.hit_id in hmm_lengths
+
+    hmm_length = hmm_lengths[hmm_result.hit_id]
+    return round(hmm_result.hit_length / hmm_length, 3)
+
+
 def get_domain_prediction(hmm_results: list[HMMResult],
+                          hmm_lengths: dict[str, int],
                           hmm_properties: dict[str, TerpeneHMM],
                           relationships: dict[str, Relationship],
                           cds_translation: str) -> DomainPrediction:
@@ -285,6 +313,7 @@ def get_domain_prediction(hmm_results: list[HMMResult],
 
         Arguments:
             hmm_results: a list of HMMResults
+            hmm_lengths: a dictionary of hmm names to hmm lengths
             hmm_properties: a mapping of hmm name to TerpeneHMM
             relationships: a mapping of hmm name to Relationship
             cds_translation: the translation of the CDS in which the domain is found
@@ -295,6 +324,8 @@ def get_domain_prediction(hmm_results: list[HMMResult],
     start = min(hmm_result.query_start for hmm_result in hmm_results)
     end = max(hmm_result.query_end for hmm_result in hmm_results)
     hmm_results = filter_subtypes(hmm_results, relationships)
+    max_completeness = max(hit_completeness(hmm_result, hmm_lengths) for hmm_result in hmm_results)
+
     profiles = [hmm_properties[hmm_result.hit_id] for hmm_result in hmm_results]
     main_types = set(profile.domain_type for profile in profiles)
     subtypes = set(profile.name for profile in profiles if profile.is_subtype())
@@ -303,7 +334,8 @@ def get_domain_prediction(hmm_results: list[HMMResult],
         return DomainPrediction(domain_type="ambiguous", subtypes=tuple(),
                                 start=start, end=end,
                                 reactions=tuple(),
-                                motif_results=tuple(), activity=Activity.UNKNOWN)
+                                motif_results=tuple(), activity=Activity.UNKNOWN,
+                                completeness=max_completeness)
 
     domain_type = main_types.pop()
     final_reactions = merge_reactions_by_substrate(profiles)
@@ -321,10 +353,12 @@ def get_domain_prediction(hmm_results: list[HMMResult],
     return DomainPrediction(domain_type=domain_type, subtypes=tuple(subtypes),
                             start=start, end=end,
                             reactions=final_reactions,
-                            motif_results=motif_results, activity=activity)
+                            motif_results=motif_results, activity=activity,
+                            completeness=max_completeness)
 
 
 def get_cds_predictions(hmm_results_per_cds: dict[str, list[HMMResult]],
+                        hmm_lengths: dict[str, int],
                         hmm_properties: dict[str, TerpeneHMM],
                         relationships: dict[str, Relationship],
                         cds_by_name: dict[str, CDSFeature]) -> dict[str, list[DomainPrediction]]:
@@ -332,6 +366,7 @@ def get_cds_predictions(hmm_results_per_cds: dict[str, list[HMMResult]],
 
         Arguments:
             hmm_results_per_cds: a mapping of CDS name to a list of HMMResults
+            hmm_lengths: a mapping of hmm name to hmm length
             hmm_properties: a mapping of hmm name to TerpeneHMM
             relationships: a mapping of hmm name to Relationship
             cds_by_name: a mapping of CDS name to CDSFeature
@@ -346,7 +381,7 @@ def get_cds_predictions(hmm_results_per_cds: dict[str, list[HMMResult]],
         grouped_results = group_hmm_results(hmm_results)
         # Add a domain prediction for each group
         for group in grouped_results:
-            domain = get_domain_prediction(group, hmm_properties, relationships, cds_translation)
+            domain = get_domain_prediction(group, hmm_lengths, hmm_properties, relationships, cds_translation)
             cds_predictions[cds_name].append(domain)
     return cds_predictions
 
@@ -402,8 +437,8 @@ def analyse_cluster(cluster: Protocluster, record: Record) -> ProtoclusterPredic
     relationships = load_relationships(hmm_properties)
 
     hmmscan_results = run_terpene_hmmscan(cluster.cds_children)
-    refined_results = filter_incomplete(hmmscan_results, hmm_lengths)
+    refined_results = refine_terpene_hits(hmmscan_results, hmm_lengths)
     refined_results = filter_by_score(refined_results, hmm_properties)
-    cds_predictions = get_cds_predictions(refined_results, hmm_properties,
+    cds_predictions = get_cds_predictions(refined_results, hmm_lengths, hmm_properties,
                                           relationships, record.get_cds_name_mapping())
     return get_cluster_prediction(cds_predictions)

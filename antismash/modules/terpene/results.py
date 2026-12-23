@@ -73,13 +73,23 @@ class DomainPrediction:
     reactions: tuple[Reaction, ...]
     motif_results: tuple[MotifResult, ...]
     activity: Activity
+    completeness: float
 
     def __str__(self) -> str:
         return (
             f"DomainPrediction(type={self.domain_type}, subtypes={self.subtypes}, start={self.start}, "
-            f"end={self.end}, reactions={[str(reaction) for reaction in self.reactions]}, "
+            f"end={self.end}, completeness={self.completeness}, reactions={[str(reaction) for reaction in self.reactions]}, "
             f"motif_results={[str(result) for result in self.motif_results]}, activity={self.activity})"
         )
+
+    @property
+    def complete(self) -> bool:
+        """ Returns True if the domain is considered complete, False otherwise """
+        return self.completeness >= 0.4
+
+    def get_completeness_percentage(self) -> str:
+        """ Returns the completeness as a percentage string """
+        return f"{self.completeness * 100:.1f}%"
 
     def get_activity(self) -> str:
         """ Returns the activity as string """
